@@ -1,0 +1,117 @@
+import { useEffect, useState } from "react";
+import { supabase } from "../lib/supabaseClient";
+
+export default function CrearTicket() {
+  const [productos, setProductos] = useState([]);
+  const [metodosPago, setMetodosPago] = useState([]);
+  const [formData, setFormData] = useState({
+    producto: "",
+    metodoPago: "",
+    costo: "",
+    Fecha: new Date()
+  });
+
+  useEffect(() => {
+    const fetchData = async () => {
+      const { data: productosData } = await supabase.from("productos").select("id, nombre");
+      setProductos(productosData || []);
+
+      const { data: metodosPagoData } = await supabase.from("metodos_pago").select("id, nombre");
+      setMetodosPago(metodosPagoData || []);
+    };
+
+    fetchData();
+  }, []);
+
+  // Actualiza los valores del formulario
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  // Manejador del evento submit
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const { producto, metodoPago, costo } = formData;
+
+    if (!producto || !metodoPago || !costo) {
+      alert("Por favor completa todos los campos.");
+      return;
+    }
+
+    // Inserción en la tabla ventas_realizadas
+    const { error } = await supabase.from("ventas_realizadas").insert([
+      {
+        producto,
+        metodo_pago: metodoPago,
+        precio: parseFloat(costo), // Guarda la referencia del usuario
+        Fecha: new Date(), // Guarda la fecha actual
+      },
+    ]);
+
+    if (error) {
+      console.error("Error al guardar la venta:", error.message);
+      alert("Hubo un error al guardar la información.");
+    } else {
+      alert("Venta registrada con éxito.");
+      setFormData({ producto: "", metodoPago: "", costo: "" });
+    }
+  };
+
+  return (
+    <div className="row-span-3 p-6 text-center">
+      <h1 className="text-xl font-semibold">Crear Ticket</h1>
+      <form onSubmit={handleSubmit}>
+        <label htmlFor="producto" className="text-xs text-gray-800">Producto:</label>
+        <select
+          name="producto"
+          id="producto"
+          value={formData.producto}
+          onChange={handleChange}
+          className="w-full p-2 border rounded mb-4"
+        >
+          <option value="">Selecciona un producto</option>
+          {productos.map((producto) => (
+            <option key={producto.id} value={producto.nombre}>
+              {producto.nombre}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="metodoPago" className="text-xs text-gray-800">Método de Pago:</label>
+        <select
+          name="metodoPago"
+          id="metodoPago"
+          value={formData.metodoPago}
+          onChange={handleChange}
+          className="w-full p-2 border rounded mb-4"
+        >
+          <option value="">Selecciona un método de pago</option>
+          {metodosPago.map((metodo) => (
+            <option key={metodo.id} value={metodo.nombre}>
+              {metodo.nombre}
+            </option>
+          ))}
+        </select>
+
+        <label htmlFor="costo" className="text-xs text-gray-800">Coste:</label>
+        <input
+          type="number"
+          name="costo"
+          id="costo"
+          value={formData.costo}
+          onChange={handleChange}
+          className="w-full p-2 border rounded mb-4"
+        />
+
+        <button
+          type="submit"
+          className="mt-4 bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-xs"
+        >
+          Crear Ticket
+        </button>
+      </form>
+    </div>
+  );
+}
