@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { useRouter } from "next/router";
 import { supabase } from "../lib/supabaseClient";
+import Image from "next/image";
 
 export default function VentasPanel() {
   const [ventas, setVentas] = useState([]); // Estado para almacenar las ventas
-  const router = useRouter();
 
+  // Función para recuperar las ventas
   useEffect(() => {
     const fetchVentas = async () => {
       try {
@@ -29,21 +29,64 @@ export default function VentasPanel() {
     fetchVentas();
   }, []);
 
+  // Función para eliminar una venta
+  const borrarVenta = async (id) => {
+    const confirmar = confirm("¿Seguro que quieres borrar esta venta?");
+
+    if (confirmar) {
+            try {
+        const { error } = await supabase
+          .from("ventas_realizadas")
+          .delete()
+          .eq("id", id);
+  
+        if (error) {
+          console.error("Error al borrar la venta:", error.message);
+        } else {
+          // Actualizar el estado para reflejar los cambios
+          setVentas(ventas.filter((venta) => venta.id !== id));
+        }
+      } catch (error) {
+        console.error("Error inesperado al borrar la venta:", error.message);
+      }
+    }else{
+      return
+    }
+    }
+
   return (
     <div className="row-span-3 bg-gray-100 p-6 ">
       <h1 className="text-xl font-semibold mb-2 text-center">Últimas ventas realizadas</h1>
 
       {ventas.length > 0 ? (
-        <ul className="p-4">
+        <ul className=" flex flex-col p-4 gap-2">
           {ventas.map((venta) => (
             <li
               key={venta.id}
-              className="flex flex-col p-2 mb-2 gap-2 bg-red-200 text-xs rounded-lg shadow"
+              className="flex justify-between gap-2 bg-white border border-gray-200 text-xs rounded-lg shadow p-2"
             >
-              <p className="font-bold text-gray-600">Producto:<span className=" text-gray-800"> {venta.producto}</span></p>
-              <p className="font-bold text-gray-600">Método de Pago:<span className="text-gray-800"> {venta.metodo_pago}</span></p>
-              <p className="font-bold text-gray-600">Precio:<span className="text-gray-800"> {venta.precio}</span> €</p>
-              <p className="font-bold text-gray-600">Fecha: <span className="text-gray-800">{new Date(venta.Fecha).toLocaleDateString()}</span></p>
+              <div className="flex flex-col w-full">
+                <p className="font-bold text-gray-600">
+                  Producto:<span className=" text-gray-800"> {venta.producto}</span>
+                </p>
+                <p className="font-bold text-gray-600">
+                  Método de Pago:<span className="text-gray-800"> {venta.metodo_pago}</span>
+                </p>
+                <p className="font-bold text-gray-600">
+                  Precio:<span className="text-gray-800"> {venta.precio}</span> €
+                </p>
+                <p className="font-bold text-gray-600">
+                  Fecha: <span className="text-gray-800">{new Date(venta.Fecha).toLocaleDateString()}</span>
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <button onClick={() => window.print()} title="Imprimir">
+                  <Image src="/icons/print.svg" alt="impresora" width={30} height={30} />
+                </button>
+                <button onClick={() => borrarVenta(venta.id)} title="Borrar">
+                  <Image src="/icons/papelera.svg" alt="papelera" width={29} height={29} />
+                </button>
+              </div>
             </li>
           ))}
         </ul>

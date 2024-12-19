@@ -56,6 +56,7 @@ export default function CrearTicket() {
     } else {
       alert("Venta registrada con éxito.");
       setFormData({ producto: "", metodoPago: "", costo: "" });
+      window.location.reload();
     }
   };
 
