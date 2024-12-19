@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import Image from "next/image";
+import PapeleraIcon from "@/icons/papelera";
+import PrintIcon from "@/icons/print";
 
 export default function VentasPanel() {
   const [ventas, setVentas] = useState([]); // Estado para almacenar las ventas
@@ -81,10 +82,10 @@ export default function VentasPanel() {
               </div>
               <div className="flex gap-2">
                 <button onClick={() => window.print()} title="Imprimir">
-                  <Image src="/icons/print.svg" alt="impresora" width={30} height={30} />
+                  <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                 </button>
                 <button onClick={() => borrarVenta(venta.id)} title="Borrar">
-                  <Image src="/icons/papelera.svg" alt="papelera" width={29} height={29} />
+                  <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
                 </button>
               </div>
             </li>
