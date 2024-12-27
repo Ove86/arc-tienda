@@ -56,7 +56,7 @@ export default function VentasPanel() {
     }
 
   return (
-    <div className="row-span-3 bg-gray-100 p-6 ">
+    <div className="p-6 text-center w-96 h-[450px] border border-gray-300 rounded-lg shadow-md">
       <h1 className="text-xl font-semibold mb-2 text-center">Últimas ventas realizadas</h1>
 
       {ventas.length > 0 ? (
@@ -64,23 +64,23 @@ export default function VentasPanel() {
           {ventas.map((venta) => (
             <li
               key={venta.id}
-              className="flex justify-between gap-2 bg-white border border-gray-200 text-xs rounded-lg shadow p-2"
+              className="flex justify-between text-xs p-2 first:border-t border-x-0 border-b border-gray-200"
             >
-              <div className="flex flex-col w-full">
-                <p className="font-bold text-gray-600">
+              <div className="flex flex-col w-full text-left">
+                <p className="font-bold text-gray-500">
                   Producto:<span className=" text-gray-800"> {venta.producto}</span>
                 </p>
-                <p className="font-bold text-gray-600">
+                <p className="font-bold text-gray-500">
                   Método de Pago:<span className="text-gray-800"> {venta.metodo_pago}</span>
                 </p>
-                <p className="font-bold text-gray-600">
+                <p className="font-bold text-gray-500">
                   Precio:<span className="text-gray-800"> {venta.precio}</span> €
                 </p>
-                <p className="font-bold text-gray-600">
+                <p className="font-bold text-gray-500">
                   Fecha: <span className="text-gray-800">{new Date(venta.Fecha).toLocaleDateString()}</span>
                 </p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-4">
                 <button onClick={() => window.print()} title="Imprimir">
                   <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                 </button>

@@ -1,9 +1,6 @@
 import Header from "@/components/Header";
 import CrearTicket from "@/components/crear_ticket";
 import VentasPanel from "@/components/ventas_panel";
-import GastosPanel from "@/components/gastos_panel";
-import MensualPanel from "@/components/mensual_panel";
-import AnualPanel from "@/components/anual_panel";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { supabase } from "../lib/supabaseClient";
@@ -30,12 +27,9 @@ export default function MainPanel() {
   return (
     <>
       <Header />
-      <div className="grid grid-cols-3 grid-rows-3 gap-6">
+      <div className="flex justify-center items-center p-8 gap-12">
         <CrearTicket />  
         <VentasPanel />
-        <GastosPanel />
-        <MensualPanel />
-        <AnualPanel />
       </div>
     </>
   );

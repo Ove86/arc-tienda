@@ -13,15 +13,33 @@ export default function CrearTicket() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data: productosData } = await supabase.from("productos").select("id, nombre");
-      setProductos(productosData || []);
+      const { data: productosData } = await supabase
+        .from("productos")
+        .select("id, nombre");
+  
+      if (productosData) {
+        // Ordena los productos por nombre
+        productosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        setProductos(productosData);
+      }
+  
+      const { data: metodosPagoData } = await supabase
+        .from("metodos_pago")
+        .select("id, nombre");
 
-      const { data: metodosPagoData } = await supabase.from("metodos_pago").select("id, nombre");
+        if (metodosPagoData) {
+          // Ordena los productos por nombre
+          metodosPagoData.sort((a, b) => a.nombre.localeCompare(b.nombre));
+          setProductos(metodosPagoData);
+        }
+  
       setMetodosPago(metodosPagoData || []);
+      
     };
-
+  
     fetchData();
   }, []);
+  
 
   // Actualiza los valores del formulario
   const handleChange = (e) => {
@@ -61,7 +79,7 @@ export default function CrearTicket() {
   };
 
   return (
-    <div className="row-span-3 p-6 text-center">
+    <div className="p-6 text-center w-96 h-[450px] border border-gray-300 rounded-lg shadow-md">
       <h1 className="text-xl font-semibold">Crear Ticket</h1>
       <form onSubmit={handleSubmit}>
         <label htmlFor="producto" className="text-xs text-gray-800">Producto:</label>
