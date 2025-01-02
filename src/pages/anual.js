@@ -1,7 +1,9 @@
-import React from 'react'
+import Layout from "@/components/Layout";
 
 export default function Anual() {
   return (
-    <div>Anual</div>
+    <Layout title="Resumen Anual">
+      <div>Anual</div>
+    </Layout>
   )
 }

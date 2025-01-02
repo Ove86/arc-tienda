@@ -1,4 +1,4 @@
-import Header from "@/components/Header";
+import Layout from "@/components/Layout";
 import CrearTicket from "@/components/crear_ticket";
 import VentasPanel from "@/components/ventas_panel";
 import { useState, useEffect } from "react";
@@ -25,12 +25,11 @@ export default function MainPanel() {
     
 
   return (
-    <>
-      <Header />
+    <Layout title="Panel principal">
       <div className="flex justify-center items-center p-8 gap-12">
         <CrearTicket />  
         <VentasPanel />
       </div>
-    </>
+    </Layout>
   );
 }

@@ -1,3 +1,4 @@
+import Layout from "@/components/Layout";
 import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
 import { jsPDF } from "jspdf";
@@ -6,7 +7,6 @@ import { createRoot } from 'react-dom/client';
 import PrintIcon from "@/icons/print";
 import PapeleraIcon from "@/icons/papelera";
 import PdfIcon from "@/icons/pdf";
-import Header from "@/components/Header";
 import TicketPDF from "@/components/ticketPDF";
 
 export default function Ventas() {
@@ -106,8 +106,7 @@ export default function Ventas() {
 
 
   return (
-    <>
-      <Header />
+    <Layout title="Ventas">
       <div className="flex">
         <div className="w-3/4">
           {ventas.length > 0 ? (
@@ -175,6 +174,6 @@ export default function Ventas() {
           </form>
         </div>
       </div>
-    </>
+    </Layout>
   );
 }

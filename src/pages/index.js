@@ -1,4 +1,4 @@
-import "../styles/globals.css";
+import Layout from "@/components/Layout";
 import Image from "next/image";
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient'; // Importa el cliente de Supabase
@@ -48,7 +48,8 @@ export default function Home() {
   }, []);
 
   return (
-    <>
+    <Layout title="Inicio de sesión">
+      
       <Image
         src="/logo.svg" alt="Logo ARC" width={116} height={93} className="m-8 w-10"
       />
@@ -92,6 +93,6 @@ export default function Home() {
           </div>
         )}
       </main>
-    </>
+    </Layout>
   );
 }

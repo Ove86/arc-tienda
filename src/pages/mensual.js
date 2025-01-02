@@ -1,7 +1,10 @@
+import Layout from "@/components/Layout";
 
 
 export default function Mensual() {
   return (
-    <div>Mensual</div>
+    <Layout title="Resumen mensual">
+      <div>Mensual</div>
+    </Layout>
   )
 }

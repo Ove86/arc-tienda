@@ -1,7 +1,10 @@
+import Layout from "@/components/Layout";
 
 
 export default function Gastos() {
   return (
-    <div>Gastos</div>
+    <Layout title="Gastos">
+      <div>Gastos</div>
+    </Layout>
   )
 }

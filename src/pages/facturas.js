@@ -1,7 +1,10 @@
+import Layout from "@/components/Layout"
 
 
 export default function Facturas() {
   return (
-    <div>Facturas</div>
+    <Layout title="Facturas">
+      <div>Facturas</div>
+    </Layout>
   )
 }
