@@ -13,14 +13,14 @@ export default function CrearGasto() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data: productosData } = await supabase
-        .from("productos")
+      const { data: gastosData } = await supabase
+        .from("gastos")
         .select("id, nombre");
   
-      if (productosData) {
+      if (gastosData) {
         // Ordena los productos por nombre
-        productosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-        setProductos(productosData);
+        gastosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        setProductos(gastosData);
       }
   
       const { data: metodosPagoData } = await supabase
@@ -51,15 +51,15 @@ export default function CrearGasto() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { producto, metodoPago, costo } = formData;
+    const { gasto, metodoPago, importe } = formData;
 
-    if (!producto || !metodoPago || !costo) {
+    if (!gasto || !metodoPago || !importe) {
       alert("Por favor completa todos los campos.");
       return;
     }
 
     // Inserción en la tabla ventas_realizadas
-    const { error } = await supabase.from("ventas_realizadas").insert([
+    const { error } = await supabase.from("gastos_realizados").insert([
       {
         producto,
         metodo_pago: metodoPago,
@@ -82,17 +82,17 @@ export default function CrearGasto() {
     <div className="p-6 text-center lg:w-96 border border-gray-300 rounded-lg shadow-md">
       <h1 className="text-xl font-semibold">Crear Gasto</h1>
       <form onSubmit={handleSubmit}>
-        <label htmlFor="producto" className="text-xs text-gray-800">Producto:</label>
+        <label htmlFor="gasto" className="text-xs text-gray-800">Producto:</label>
         <select
-          name="producto"
-          id="producto"
-          value={formData.producto}
+          name="gasto"
+          id="gasto"
+          value={formData.gasto}
           onChange={handleChange}
-          className="w-full p-2 border rounded mb-4"
+          className="w-full p-2 border rounded mb-4 text-sm"
         >
-          <option value="">Selecciona un producto</option>
+          <option value="" className="text-xs">Selecciona un gasto</option>
           {productos.map((producto) => (
-            <option key={producto.id} value={producto.nombre}>
+            <option key={producto.id} value={producto.nombre} className="text-sm">
               {producto.nombre}
             </option>
           ))}
@@ -105,7 +105,7 @@ export default function CrearGasto() {
           id="fecha"
           value={formData.Fecha}
           onChange={handleChange}
-          className="w-full p-2 border rounded mb-4"
+          className="w-full p-2 border rounded mb-4 text-sm"
         />
 
         <label htmlFor="metodoPago" className="text-xs text-gray-800">Método de Pago:</label>
@@ -114,24 +114,24 @@ export default function CrearGasto() {
           id="metodoPago"
           value={formData.metodoPago}
           onChange={handleChange}
-          className="w-full p-2 border rounded mb-4"
+          className="w-full p-2 border rounded mb-4 text-sm"
         >
-          <option value="">Selecciona un método de pago</option>
+          <option value="" className="text-xs">Selecciona un método de pago</option>
           {metodosPago.map((metodo) => (
-            <option key={metodo.id} value={metodo.nombre}>
+            <option key={metodo.id} value={metodo.nombre} className="text-sm">
               {metodo.nombre}
             </option>
           ))}
         </select>
 
-        <label htmlFor="costo" className="text-xs text-gray-800">Coste:</label>
+        <label htmlFor="importe" className="text-xs text-gray-800">Importe:</label>
         <input
           type="number"
-          name="costo"
-          id="costo"
+          name="importe"
+          id="importe"
           value={formData.costo}
           onChange={handleChange}
-          className="w-full p-2 border rounded mb-4"
+          className="w-full p-2 border rounded mb-4 text-sm"
         />
 
         <button
