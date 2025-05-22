@@ -1,10 +1,35 @@
 import Layout from "@/components/Layout";
+import CrearGasto from "@/components/Crear_gasto";
+import GastosPanel from "@/components/Gastos_panel";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/router";
+import { supabase } from "../lib/supabaseClient";
 
+export default function MainPanel() {
+  const [user, setUser] = useState(null);
+  const router = useRouter();
+  
+  useEffect(() => {
+    const fetchData = async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session) {
+      router.push("/");
+      return;
+      } else {
+      setUser(session.user);
+      }
+    };
+    
+    fetchData();
+  }, []);
+    
 
-export default function Gastos() {
   return (
-    <Layout title="Gastos">
-      <div>Gastos</div>
+    <Layout title="Panel principal">
+      <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
+        <CrearGasto />  
+        <GastosPanel />
+      </div>
     </Layout>
-  )
+  );
 }

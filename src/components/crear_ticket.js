@@ -30,7 +30,7 @@ export default function CrearTicket() {
         if (metodosPagoData) {
           // Ordena los productos por nombre
           metodosPagoData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-          setProductos(metodosPagoData);
+          setMetodosPago(metodosPagoData);
         }
   
       setMetodosPago(metodosPagoData || []);
@@ -79,7 +79,7 @@ export default function CrearTicket() {
   };
 
   return (
-    <div className="p-6 text-center w-96 h-[450px] border border-gray-300 rounded-lg shadow-md">
+    <div className="p-6 text-center lg:w-96 border border-gray-300 rounded-lg shadow-md">
       <h1 className="text-xl font-semibold">Crear Ticket</h1>
       <form onSubmit={handleSubmit}>
         <label htmlFor="producto" className="text-xs text-gray-800">Producto:</label>

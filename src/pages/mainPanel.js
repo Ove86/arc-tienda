@@ -26,7 +26,7 @@ export default function MainPanel() {
 
   return (
     <Layout title="Panel principal">
-      <div className="flex justify-center items-center p-8 gap-12">
+      <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
         <CrearTicket />  
         <VentasPanel />
       </div>

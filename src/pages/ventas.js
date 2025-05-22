@@ -1,13 +1,9 @@
 import Layout from "@/components/Layout";
 import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
-import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas";
-import { createRoot } from 'react-dom/client';
 import PrintIcon from "@/icons/print";
 import PapeleraIcon from "@/icons/papelera";
 import PdfIcon from "@/icons/pdf";
-import TicketPDF from "@/components/ticketPDF";
 
 export default function Ventas() {
   const [ventas, setVentas] = useState([]); // Estado para las ventas
@@ -57,57 +53,11 @@ export default function Ventas() {
     return <p className="text-gray-600 p-6 text-center">Cargando ventas...</p>;
   }
 
-   // Función para generar un PDF
-   const generarPDF = async (venta) => {
-    if (typeof window !== "undefined") {
-      // Crear un contenedor temporal
-      const container = document.createElement("div");
-      document.body.appendChild(container);
-  
-      // Renderizar el componente Ticket
-      const root = createRoot(container);
-      if (!venta || !venta.Fecha || !venta.id || !venta.producto || !venta.metodo_pago || !venta.precio) {
-        console.error("Datos de venta incompletos:", venta);
-        return null;
-      }
-      root.render(
-        <div
-          className="p-4 bg-white shadow-lg rounded-lg w-[300px]"
-          style={{ backgroundColor: "#fff" }} // Asegura un fondo sólido
-        >
-          <TicketPDF venta={venta} />
-        </div>
-      );
-  
-      try {
-        // Capturar el contenido del Ticket como imagen
-        const canvas = await html2canvas(container, {
-          scale: 2,
-          useCORS: true,
-          backgroundColor: "#ffffff",
-        });
-        document.body.appendChild(canvas);
-        const imgData = canvas.toDataURL("image/png");
-  
-        // Generar el PDF
-        const pdf = new jsPDF();
-        pdf.addImage(imgData, "PNG", 10, 10, 190, 0);
-        pdf.save(`venta_${venta.id}.pdf`);
-      } catch (error) {
-        console.error("Error al generar el PDF:", error);
-        alert("Hubo un problema al generar el PDF.");
-      } finally {
-        // Limpiar el DOM
-        root.unmount();
-        document.body.removeChild(container);
-      }
-    }
-  };
-
+   
 
   return (
     <Layout title="Ventas">
-      <div className="flex">
+      <div className="flex lg:flex-row flex-col-reverse justify-between items-center">
         <div className="w-3/4">
           {ventas.length > 0 ? (
             <ul className="flex flex-col p-4">
