@@ -1,4 +1,5 @@
 import Layout from "@/components/Layout";
+import PrintIcon from "@/icons/print";
 import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
 
@@ -27,14 +28,14 @@ export default function Mensual() {
       // Fetch ventas_realizadas
       const { data: ventasData, error: ventasError } = await supabase
         .from("ventas_realizadas")
-        .select("precio, fecha")
+        .select("producto,precio, fecha")
         .gte("fecha", start)
         .lte("fecha", end);
 
       // Fetch gastos_realizados
       const { data: gastosData, error: gastosError } = await supabase
         .from("gastos_realizados")
-        .select("coste, fecha")
+        .select("gasto, coste, fecha")
         .gte("fecha", start)
         .lte("fecha", end);
 
@@ -52,19 +53,77 @@ export default function Mensual() {
 
   return (
     <Layout title="Resumen Mensual">
-      <h1>Comparación Mensual</h1>
-      {loading ? (
-        <p>Cargando...</p>
-      ) : (
+      <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6">
+        {loading ? (
+          <p>Cargando...</p>
+        ) : (
+          <div className="p-6 border border-gray-500 rounded-l-lg shadow-lg w-96 overflow-y-scroll max-h-96">
+            <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas</h2>
+            <div className="flex flex-col">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Producto</th>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Precio</th>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ventas.map((venta, index) => (
+                  <tr key={index} className="text-center">                
+                    <td className="text-sm text-black py-2 px-4">{venta.producto}</td>
+                    <td className="text-sm text-black py-2 px-4">{venta.precio} €</td>
+                    <td className="text-sm text-black py-2 px-4">{new Date(venta.fecha).toLocaleDateString()}</td>
+                  </tr>
+                  ))}
+                </tbody>
+              </table>              
+            </div>
+          </div>
+            )}
+          <div className="p-6 border border-gray-500 rounded-l-lg shadow-lg w-96 overflow-y-scroll max-h-96">
+            <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos</h2>
+            <div className="flex flex-col">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Gasto</th>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Coste</th>
+                    <th className="border-b border-gray-300 text-center py-2 px-4">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gastos.map((gasto, index) => (
+                  <tr key={index} className="text-center">                
+                    <td className="text-sm text-black py-2 px-4">{gasto.gasto}</td>
+                    <td className="text-sm text-black py-2 px-4">{gasto.coste} €</td>
+                    <td className="text-sm text-black py-2 px-4">{new Date(gasto.fecha).toLocaleDateString()}</td>
+                  </tr>
+                  ))}
+                </tbody>
+              </table>              
+            </div>
+          </div>
+
+      </div>
+      <div className="flex w-max-screen-xl justify-center items-center gap-12 mt-10">
         <div>
-          <p>Total Ventas: {totalVentas} €</p>
-          <p>Total Gastos: {totalGastos} €</p>
-          <p>
-            Diferencia: {totalVentas - totalGastos} €
+          <h2 className="text-center text-2xl font-bold text-red-500">Resumen Mensual</h2>
+          <p className="text-center text-xs mb-6">Desde {new Date(getMonthRange().start).toLocaleDateString()} hasta {new Date(getMonthRange().end).toLocaleDateString()}</p>
+          <p className="text-center"><strong>Total Ventas: </strong> {totalVentas} €</p>
+          <p className="text-center"><strong>Total Gastos:</strong> {totalGastos} €</p>
+          <p className="text-center font-semibold">Diferencia: 
+            {totalVentas - totalGastos < 0 ? (
+              <span className="text-red-500"> {totalVentas - totalGastos} €</span>
+            ) : (
+              <span className="text-green-500"> {totalVentas - totalGastos} €</span>
+            )}
           </p>
-          {/* Aquí puedes agregar tu gráfico de barras */}
         </div>
-      )}
+        <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors" onClick={() => window.print()}>
+          <PrintIcon className="size-10 fill-white stroke-black cursor-pointer"/>
+        </button>
+      </div>
     </Layout>
-  );
+  )
 }
