@@ -6,7 +6,6 @@ const PrintIcon = ({className=""}) => (
     <polyline points="29.8724 6.4334 29.8724 10.0439 33.4829 10.0439"></polyline>
     <circle cx="39.8515" cy="22.8983" r=".75"></circle>
     <circle cx="36.8351" cy="22.8983" r=".75"></circle>
-    <circle ccx="33.8187" cy="22.8983" r=".75"></circle>
 </svg>
 )
 
