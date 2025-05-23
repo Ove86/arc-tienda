@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 
 export default function CrearGasto() {
-  const [productos, setProductos] = useState([]);
+  const [gastos, setGastos] = useState([]);
   const [metodosPago, setMetodosPago] = useState([]);
   const [formData, setFormData] = useState({
     producto: "",
@@ -20,18 +20,14 @@ export default function CrearGasto() {
       if (gastosData) {
         // Ordena los productos por nombre
         gastosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-        setProductos(gastosData);
+        setGastos(gastosData);
       }
   
       const { data: metodosPagoData } = await supabase
         .from("metodos_pago")
-        .select("id, nombre");
+        .select("id, nombre")
+        .in("id", [2, 3]);
 
-        if (metodosPagoData) {
-          // Ordena los productos por nombre
-          metodosPagoData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-          setMetodosPago(metodosPagoData);
-        }
   
       setMetodosPago(metodosPagoData || []);
       
@@ -51,9 +47,9 @@ export default function CrearGasto() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { gasto, metodoPago, importe } = formData;
+    const { gasto, metodoPago, costo, Fecha } = formData;
 
-    if (!gasto || !metodoPago || !importe) {
+    if (!gasto || !metodoPago || !costo || !Fecha) {
       alert("Por favor completa todos los campos.");
       return;
     }
@@ -61,19 +57,19 @@ export default function CrearGasto() {
     // Inserción en la tabla ventas_realizadas
     const { error } = await supabase.from("gastos_realizados").insert([
       {
-        producto,
+        fecha: new Date(Fecha), // Guarda la fecha
+        gasto,
+        coste: parseFloat(costo), // Guarda el coste
         metodo_pago: metodoPago,
-        precio: parseFloat(costo), // Guarda la referencia del usuario
-        Fecha: new Date(), // Guarda la fecha actual
       },
     ]);
 
     if (error) {
-      console.error("Error al guardar la venta:", error.message);
+      console.error("Error al guardar el gasto:", error.message);
       alert("Hubo un error al guardar la información.");
     } else {
-      alert("Venta registrada con éxito.");
-      setFormData({ producto: "", metodoPago: "", costo: "" });
+      alert("Gasto registrado con éxito.");
+      setFormData({ fecha: "", gasto:"", metodoPago: "", costo: "" });
       window.location.reload();
     }
   };
@@ -91,7 +87,7 @@ export default function CrearGasto() {
           className="w-full p-2 border rounded mb-4 text-sm"
         >
           <option value="" className="text-xs">Selecciona un gasto</option>
-          {productos.map((producto) => (
+          {gastos.map((producto) => (
             <option key={producto.id} value={producto.nombre} className="text-sm">
               {producto.nombre}
             </option>
@@ -101,9 +97,9 @@ export default function CrearGasto() {
         <label htmlFor="fecha" className="text-xs text-gray-800">Fecha:</label>
         <input
           type="date"
-          name="fecha"
+          name="Fecha"
           id="fecha"
-          value={formData.Fecha}
+          value={formData.Fecha instanceof Date ? formData.Fecha.toISOString().split('T')[0] : formData.Fecha}
           onChange={handleChange}
           className="w-full p-2 border rounded mb-4 text-sm"
         />
@@ -124,11 +120,11 @@ export default function CrearGasto() {
           ))}
         </select>
 
-        <label htmlFor="importe" className="text-xs text-gray-800">Importe:</label>
+        <label htmlFor="costo" className="text-xs text-gray-800">Importe:</label>
         <input
           type="number"
-          name="importe"
-          id="importe"
+          name="costo"
+          id="costo"
           value={formData.costo}
           onChange={handleChange}
           className="w-full p-2 border rounded mb-4 text-sm"
