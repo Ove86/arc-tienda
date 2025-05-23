@@ -15,8 +15,8 @@ export default function Ventas() {
         // Recuperar ventas desde la base de datos, ordenadas por fecha descendente
         const { data, error } = await supabase
           .from("ventas_realizadas")
-          .select("id, producto, metodo_pago, precio, Fecha")
-          .order("Fecha", { ascending: false });
+          .select("id, producto, metodo_pago, precio, fecha")
+          .order("fecha", { ascending: false });
 
         if (error) throw error;
 
@@ -77,7 +77,7 @@ export default function Ventas() {
                   <p className="col-span-2 col-start-3 font-bold text-gray-800">{venta.metodo_pago}</p>
                   <p className="col-span-2 col-start-5 font-bold text-gray-800">{venta.precio}€</p>
                   <p className="col-span-2 col-start-7 font-bold text-gray-800">
-                    {new Date(venta.Fecha).toLocaleDateString()}
+                    {new Date(venta.fecha).toLocaleDateString()}
                   </p>
                   <div className="col-span-3 flex justify-around items-center">
                     <button onClick={() => window.print()} title="Imprimir">

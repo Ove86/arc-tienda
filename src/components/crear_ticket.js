@@ -8,7 +8,7 @@ export default function CrearTicket() {
     producto: "",
     metodoPago: "",
     costo: "",
-    Fecha: new Date()
+    fecha: new Date()
   });
 
   useEffect(() => {
@@ -64,7 +64,7 @@ export default function CrearTicket() {
         producto,
         metodo_pago: metodoPago,
         precio: parseFloat(costo), // Guarda la referencia del usuario
-        Fecha: new Date(), // Guarda la fecha actual
+        fecha: new Date(), // Guarda la fecha actual
       },
     ]);
 

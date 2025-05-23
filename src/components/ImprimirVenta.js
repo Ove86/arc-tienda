@@ -81,26 +81,24 @@ export default function ImprimirVenta({ venta, onClose }) {
         <div class="comprobante">
           <h2>Pedido</h2>
             <table class="table">
-              <tbody>
-                <tr>
-                  <td style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Producto</td>
-                  <td style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Metodo de pago</td>
-                  <td style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Cantidad</td>
-                  <td style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Precio</td>
+                <tr style="text-align: center;">
+                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Producto</td>
+                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Metodo de pago</td>
+                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Cantidad</td>
+                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Precio</td>
                 </tr>
-                <tr>
+                <tr style="text-align: center;">
                   <td style="padding: 6px 20px;">${venta.producto}</td>
                   <td style="padding: 6px;">${venta.metodo_pago}</td>
                   <td style="padding: 6px;">1</td>
                   <td style="padding: 6px;">${venta.precio}€</td>
                 </tr>
-                  <tr>
-                    <td style="padding: 6px;"></td>
-                    <td style="padding: 6px;"></td>
-                    <td style="padding: 6px;"><strong>Total:</strong></td>
-                    <td style="padding: 6px;"><strong>${venta.precio}€</strong></td>
-                  </tr>
-                </tbody>
+                <tr style="text-align: center;">
+                  <td style="padding: 6px;"></td>
+                  <td style="padding: 6px;"></td>
+                  <td style="padding: 6px;"><strong>Total:</strong></td>
+                  <td style="padding: 6px;"><strong>${venta.precio}€</strong></td>
+                </tr>
               </table>
               
         </div>
