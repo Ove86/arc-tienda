@@ -1,6 +1,7 @@
 import Layout from "@/components/Layout";
 import CrearGasto from "@/components/Crear_gasto";
 import GastosPanel from "@/components/Gastos_panel";
+import PapeleraIcon from "@/icons/papelera";
 import { useState, useEffect } from "react";
 import { useRouter } from "next/router";
 import { supabase } from "../lib/supabaseClient";
@@ -39,6 +40,24 @@ export default function Gastos() {
     }
   };
 
+  // Función para eliminar un gasto
+  const borrarGasto = async (id) => {
+    if (confirm("¿Seguro que quieres borrar este gasto?")) {
+      try {
+        const { error } = await supabase.from("gastos_realizados").delete().eq("id", id);
+
+        if (error) throw error;
+
+        // Actualizar los gastos eliminando el gasto borrado
+        setGastos((prevGastos) => prevGastos.filter((gasto) => gasto.id !== id));
+        alert("Gasto eliminada con éxito.");
+      } catch (error) {
+        console.error("Error al borrar el gasto:", error.message);
+        alert("Error al intentar borrar el gasto.");
+      }
+    }
+  };
+
   return (
     <Layout title="Gastos">
       <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
@@ -54,27 +73,34 @@ export default function Gastos() {
             Mostrar todos los gastos
           </button>
         ) : (
-          <div className="w-full p-6 flex flex-col items-start mb-8">
-            <h2 className="text-xl font-bold mb-4">Todos los gastos</h2>
-            <table className="w-full border text-center max-md:scroll-x">
-              <tr className="border-b">
-                <th className="lg:px-4 lg:py-2 max-md:text-sm">Gasto</th>
-                <th className="lg:px-4 lg:py-2 max-md:text-sm">Coste</th>
-                <th className="lg:px-4 lg:py-2 max-md:text-sm">Fecha
-                  <button className="ml-2 text-red-500 hover:text-gray-900 max-md:text-sm" onClick={() => setGastos(gastos.sort((a, b) => new Date(b.fecha) - new Date(a.fecha)))}>
-                  ⮁
-                  </button>
-                </th>
-                <th className="lg:px-4 lg:py-2 max-md:text-sm">Método de Pago</th>
-              </tr>
-              {gastos.map((gasto) => (
-                <tr key={gasto.id} className="border-b">
-                  <td className="lg:px-4 lg:py-2 max-md:text-sm">{gasto.gasto}</td>
-                  <td className="lg:px-4 lg:py-2 max-md:text-sm">${gasto.coste}</td>
-                  <td className="lg:px-4 lg:py-2 max-md:text-sm">{gasto.fecha}</td>
-                  <td className="lg:px-4 lg:py-2 max-md:text-sm">{gasto.metodo_pago}</td>
+          <div className="w-full max-w-6xl p-6 flex flex-col items-start mb-8">
+            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                <tr>
+                  <th scope="col" className="px-6 py-3">Gasto</th>
+                  <th scope="col" className="px-6 py-3">Coste</th>
+                  <th scope="col" className="px-6 py-3">Fecha</th>
+                  <th scope="col" className="px-6 py-3">Método de Pago</th>
+                  <th scope="col" className="px-6 py-3">Acciones</th>
                 </tr>
-              ))}
+              </thead>
+              <tbody>
+                {gastos.map((gasto) => (
+                  <tr key={gasto.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.gasto}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.coste} €</td>
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                      {new Date(gasto.fecha).toLocaleDateString()}
+                    </td>
+                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.metodo_pago}</td>
+                    <td className="px-6 py-4">
+                      <button onClick={() => borrarGasto(gasto.id)} title="Borrar">
+                        <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
           </div>
         )}

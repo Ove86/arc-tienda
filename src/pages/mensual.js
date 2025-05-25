@@ -118,9 +118,9 @@ export default function Mensual() {
           <p className="max-md:text-center"><strong>Total Gastos:</strong> {totalGastos} €</p>
           <p className="max-md:text-center font-semibold">Diferencia: 
             {totalVentas - totalGastos < 0 ? (
-              <span className="text-red-500"> {totalVentas - totalGastos} €</span>
+              <span className="text-red-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
             ) : (
-              <span className="text-green-500"> {totalVentas - totalGastos} €</span>
+              <span className="text-green-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
             )}
           </p>
         </div>

@@ -8,6 +8,7 @@ export default function CrearTicket() {
     producto: "",
     metodoPago: "",
     costo: "",
+    cantidad: 1,
     fecha: new Date()
   });
 
@@ -51,7 +52,7 @@ export default function CrearTicket() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { producto, metodoPago, costo } = formData;
+    const { producto, metodoPago, cantidad, costo } = formData;
 
     if (!producto || !metodoPago || !costo) {
       alert("Por favor completa todos los campos.");
@@ -64,6 +65,7 @@ export default function CrearTicket() {
         producto,
         metodo_pago: metodoPago,
         precio: parseFloat(costo), // Guarda la referencia del usuario
+        cantidad: parseInt(cantidad, 10), // Convierte a entero
         fecha: new Date(), // Guarda la fecha actual
       },
     ]);
@@ -73,7 +75,7 @@ export default function CrearTicket() {
       alert("Hubo un error al guardar la información.");
     } else {
       alert("Venta registrada con éxito.");
-      setFormData({ producto: "", metodoPago: "", costo: "" });
+      setFormData({ producto: "", metodoPago: "", cantidad: 1,costo: "" });
       window.location.reload();
     }
   };
@@ -113,6 +115,17 @@ export default function CrearTicket() {
             </option>
           ))}
         </select>
+
+        <label htmlFor="cantidad" className="text-xs text-gray-800">Cantidad:</label>
+        <input
+          type="number"
+          name="cantidad"
+          id="cantidad"
+          value={formData.cantidad}
+          onChange={handleChange}
+          className="w-full p-2 border rounded mb-4"
+          min="1"
+        />
 
         <label htmlFor="costo" className="text-xs text-gray-800">Coste:</label>
         <input

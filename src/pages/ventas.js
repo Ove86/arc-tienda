@@ -15,7 +15,7 @@ export default function Ventas() {
         // Recuperar ventas desde la base de datos, ordenadas por fecha descendente
         const { data, error } = await supabase
           .from("ventas_realizadas")
-          .select("id, producto, metodo_pago, precio, fecha")
+          .select("id, producto, cantidad, metodo_pago, precio, fecha")
           .order("fecha", { ascending: false });
 
         if (error) throw error;
@@ -57,29 +57,31 @@ export default function Ventas() {
 
   return (
     <Layout title="Ventas">
-      <div className="flex lg:flex-row flex-col-reverse justify-between items-center">
+      <div className="flex lg:flex-row flex-col-reverse justify-between items-start">
         <div className="w-3/4">
           {ventas.length > 0 ? (
-            <ul className="flex flex-col p-4">
-              <div className="grid grid-cols-11 w-full text-xs p-2 bg-gray-800 text-white font-semibold mb-2 text-center items-center">
-                <p className="col-span-2">Producto</p>
-                <p className="col-span-2 col-start-3">Método de Pago</p>
-                <p className="col-span-2 col-start-5">Precio</p>
-                <p className="col-span-2 col-start-7">Fecha</p>
-                <p className="col-span-3 col-start-9">Acciones</p>
-              </div>
+            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
+            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <tr>
+                <th scope="col" className="px-6 py-3">Producto</th>
+                <th scope="col" className="px-6 py-3">Cantidad</th>
+                <th scope="col" className="px-6 py-3">Método de Pago</th>
+                <th scope="col" className="px-6 py-3">Precio</th>
+                <th scope="col" className="px-6 py-3">Fecha</th>
+                <th scope="col" className="px-6 py-3">Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
               {ventas.map((venta) => (
-                <li
-                  key={venta.id}
-                  className="grid grid-cols-11 w-full text-xs p-2 first:border-t border-x-0 border-b border-gray-200 text-center items-center"
-                >
-                  <p className="col-span-2 font-bold text-gray-800">{venta.producto}</p>
-                  <p className="col-span-2 col-start-3 font-bold text-gray-800">{venta.metodo_pago}</p>
-                  <p className="col-span-2 col-start-5 font-bold text-gray-800">{venta.precio}€</p>
-                  <p className="col-span-2 col-start-7 font-bold text-gray-800">
+                <tr key={venta.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
+                  <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.producto}</td>
+                  <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.cantidad}</td>
+                  <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.metodo_pago}</td>
+                  <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.precio} €</td>
+                  <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
                     {new Date(venta.fecha).toLocaleDateString()}
-                  </p>
-                  <div className="col-span-3 flex justify-around items-center">
+                  </td>
+                  <td className="px-6 py-4 flex justify-around">
                     <button onClick={() => window.print()} title="Imprimir">
                       <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                     </button>
@@ -89,10 +91,11 @@ export default function Ventas() {
                     <button onClick={() => borrarVenta(venta.id)} title="Borrar">
                       <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
                     </button>
-                  </div>
-                </li>
+                  </td>
+                </tr>
               ))}
-            </ul>
+            </tbody>
+          </table>
           ) : (
             <p className="text-gray-600 p-6 text-center">No hay ventas recientes.</p>
           )}
