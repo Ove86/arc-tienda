@@ -22,7 +22,7 @@ export default function ImprimirVenta({ venta, onClose }) {
               justify-content: center;
               align-items: center;
             }
-            .encabezado {
+            .header {
               width: 100%;
               padding: 40px 0px 20px 0px;
               text-align: center;
@@ -36,26 +36,61 @@ export default function ImprimirVenta({ venta, onClose }) {
               width: 100%;
             }
             .fecha {
-              font-size: 15px;
+              font-size: 13px;
               text-align: right;
               width: 100%;
               margin-top: 0px;
             }
             .comprobante { 
-              padding: 20px;
-              width: 80%;
+              width: 100%;
+              font-size: 0.875rem;
+              line-height: 1.25rem;
+              text-align: left;
+              color: rgb(107 114 128);
             }
             .comprobante h2 {
               text-align: center;
               margin-bottom: 50px;
+              color: #111;
+              font-size: 1.5rem;
             }
             .comprobante p {
               margin: 5px 0;
             }
-            .table {
+            table {
               width: 100%;
               border-collapse: collapse;
               margin-top: 20px;
+              font-size: 0.875rem;
+              line-height: 1.25rem;
+              color: rgb(107 114 128);
+            }
+            .thead {
+              text-transform: uppercase;
+              font-size: 0.75rem;
+              line-height: 1rem;
+              background-color: rgb(102 102 102 / 1);
+              color: #222;
+            }
+            .th {
+              text-align: left;
+              font-weight: 600;
+              padding-left: 1.5rem;
+              padding-right: 1.5rem;
+              padding-top: 0.75rem;
+              padding-bottom: 0.75rem;
+            }
+            .tr {
+              border-bottom: 1px solid #e5e7eb;
+              background-color: #fff;
+            }
+            .td {
+              padding-left: 1.5rem;
+              padding-right: 1.5rem;
+              padding-top: 1rem;
+              padding-bottom: 1rem;
+              font-weight: 500;
+              color: #111827;
             }
             .compra {
               text-align: center;
@@ -70,37 +105,49 @@ export default function ImprimirVenta({ venta, onClose }) {
         </head>
         <body>
         <div class="container">
-        <div class="encabezado">
-        <img src="/logo.svg" alt="Logo" style="width: 30px; height: auto;" />
-        <h3>Comprobante de Venta</h1>
+        <div class="header">
+          <div style="text-align:left; display: flex; flex-direction: column; align-items: flex-start;">
+            <img src="/logo_grande.svg" alt="Logo" style="width: auto; height: 20px; margin-bottom: 15px;" />
+            <p style="text-align:left; font-size: 12px; margin: 0;">Manufacturas Segobriga SL</p>
+            <p style="text-align:left; font-size: 12px; margin: 0;">B-12383832</p>
+            <p style="text-align:left; font-size: 12px; margin: 0;">Calle Altura, 66</p>
+            <p style="text-align:left; font-size: 12px; margin: 0;">12400 Segorbe (Castellón)</p>
+            <p style="text-align:left; font-size: 12px; margin: 0;">644 401 875</p>
+            <p style="text-align:left; font-size: 12px; margin: 0;">info@arcmoto.com</p>
+          </div>
+        <h3 style="margin-top: 0px;">Comprobante de Venta</h1>
         </div>
         
         <p class="numero"><strong>Número de pedido: </strong>${venta.id}</p>
-        <p class="fecha"><strong>Fecha: </strong>${new Date(venta.Fecha).toLocaleDateString()}</p>
+        <p class="fecha"><strong>Fecha: </strong>${new Date(venta.fecha).toLocaleDateString()}</p>
         
         <div class="comprobante">
           <h2>Pedido</h2>
-            <table class="table">
-                <tr style="text-align: center;">
-                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Producto</td>
-                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Metodo de pago</td>
-                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Cantidad</td>
-                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Precio</td>
-                </tr>
-                <tr style="text-align: center;">
-                  <td style="padding: 6px 20px;">${venta.producto}</td>
-                  <td style="padding: 6px;">${venta.metodo_pago}</td>
-                  <td style="padding: 6px;">1</td>
-                  <td style="padding: 6px;">${venta.precio}€</td>
-                </tr>
-                <tr style="text-align: center;">
-                  <td style="padding: 6px;"></td>
-                  <td style="padding: 6px;"></td>
-                  <td style="padding: 6px;"><strong>Total:</strong></td>
-                  <td style="padding: 6px;"><strong>${venta.precio}€</strong></td>
-                </tr>
-              </table>
-              
+          <table class="table">
+            <thead class="thead">
+              <tr>
+                <th scope="col" class="th">Producto</td>
+                <th scope="col" class="th">Metodo de pago</td>
+                <th scope="col" class="th">Cantidad</td>
+                <th scope="col" class="th">Precio</td>
+              </tr>
+            </thead>
+            <tbody>
+              <tr class="tr">
+                <td class="td">${venta.producto}</td>
+                <td class="td">${venta.metodo_pago}</td>
+                <td class="td">${venta.cantidad}</td>
+                <td class="td">${venta.precio}€</td>
+              </tr>
+              <tr>
+                <td class="td"></td>
+                <td class="td"></td>
+                <td class="td"><strong>Total:</strong></td>
+                <td class="td"><strong>${venta.precio}€</strong></td>
+              </tr>
+            </tbody>
+          </table>
+          
         </div>
             <h3 class="compra">¡Gracias por su compra!</h3>
             <div class="footer">
@@ -125,8 +172,9 @@ export default function ImprimirVenta({ venta, onClose }) {
         <div className="mb-4">
           <p><strong>Producto:</strong> {venta.producto}</p>
           <p><strong>Método de Pago:</strong> {venta.metodo_pago}</p>
+          <p><strong>Cantidad:</strong> {venta.cantidad}</p>
           <p><strong>Precio:</strong> {venta.precio} €</p>
-          <p><strong>Fecha:</strong> {new Date(venta.Fecha).toLocaleDateString()}</p>
+          <p><strong>Fecha:</strong> {new Date(venta.fecha).toLocaleDateString()}</p>
         </div>
 
         <div className="flex justify-between print:hidden">
@@ -138,7 +186,7 @@ export default function ImprimirVenta({ venta, onClose }) {
           </button>
           <button 
             onClick={handlePrint}
-            className="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600"
+            className="px-4 py-2 bg-red-500 text-white rounded hover:bg-red-700"
           >
             Imprimir
           </button>

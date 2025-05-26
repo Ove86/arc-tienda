@@ -30,7 +30,7 @@ export default function Mensual() {
       // Fetch ventas_realizadas
       const { data: ventasData, error: ventasError } = await supabase
         .from("ventas_realizadas")
-        .select("producto, precio, fecha")
+        .select("producto, cantidad, precio, fecha")
         .gte("fecha", start)
         .lte("fecha", end)
         .order("fecha", { ascending: true });
@@ -61,23 +61,25 @@ export default function Mensual() {
         {loading ? (
           <p>Cargando...</p>
         ) : (
-          <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-96 scroll-auto max-h-96">
+          <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[500px] scroll-auto">
             <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas</h2>
             <div className="flex flex-col">
               <table className="w-full border-collapse">
-                <thead>
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                   <tr>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Producto</th>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Precio</th>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Fecha</th>
+                    <th className="px-6 py-3">Producto</th>
+                    <th className="px-6 py-3">Cantidad</th>
+                    <th className="px-6 py-3">Precio</th>
+                    <th className="px-6 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ventas.map((venta, index) => (
-                  <tr key={index} className="text-center">                
-                    <td className="text-sm text-black py-2 px-4">{venta.producto}</td>
-                    <td className="text-sm text-black py-2 px-4">{venta.precio} €</td>
-                    <td className="text-sm text-black py-2 px-4">{new Date(venta.fecha).toLocaleDateString()}</td>
+                  <tr key={index} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">                
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.producto}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.cantidad}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.precio} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{new Date(venta.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}
                 </tbody>
@@ -89,19 +91,19 @@ export default function Mensual() {
             <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos</h2>
             <div className="flex flex-col">
               <table className="w-full border-collapse">
-                <thead>
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 text-left">
                   <tr>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Gasto</th>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Coste</th>
-                    <th className="border-b border-gray-300 text-center py-2 px-4">Fecha</th>
+                    <th className="px-6 py-3">Gasto</th>
+                    <th className="px-6 py-3">Coste</th>
+                    <th className="px-6 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gastos.map((gasto, index) => (
-                  <tr key={index} className="text-center">                
-                    <td className="text-sm text-black py-2 px-4">{gasto.gasto}</td>
-                    <td className="text-sm text-black py-2 px-4">{gasto.coste} €</td>
-                    <td className="text-sm text-black py-2 px-4">{new Date(gasto.fecha).toLocaleDateString()}</td>
+                  <tr key={index} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700 text-left">                
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.coste} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{new Date(gasto.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}
                 </tbody>

@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import PrintIcon from "@/icons/print";
 import PapeleraIcon from "@/icons/papelera";
 import PdfIcon from "@/icons/pdf";
+import ImprimirVenta from "@/components/ImprimirVenta";
 
 export default function Ventas() {
   const [ventas, setVentas] = useState([]); // Estado para las ventas
   const [loading, setLoading] = useState(true); // Estado para mostrar un loader mientras se cargan los datos
+  const [ventaImprimir, setVentaImprimir] = useState(null); // Estado para almacenar la venta a imprimir
 
   useEffect(() => {
     const fetchVentas = async () => {
@@ -49,6 +51,15 @@ export default function Ventas() {
     }
   };
 
+  // Función para imprimir una venta
+  const imprimirVenta = (venta) => {
+    setVentaImprimir(venta); // Guardar la venta a imprimir
+  };
+  const cerrarImpresion = () => {
+    setVentaImprimir(null); // Limpiar la venta a imprimir
+  }
+
+
   if (loading) {
     return <p className="text-gray-600 p-6 text-center">Cargando ventas...</p>;
   }
@@ -82,7 +93,7 @@ export default function Ventas() {
                     {new Date(venta.fecha).toLocaleDateString()}
                   </td>
                   <td className="px-6 py-4 flex justify-around">
-                    <button onClick={() => window.print()} title="Imprimir">
+                    <button onClick={()=>imprimirVenta(venta)} title="Imprimir">
                       <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                     </button>
                     <button title="Descargar PDF" onClick={() => generarPDF(venta)}>
@@ -127,6 +138,13 @@ export default function Ventas() {
           </form>
         </div>
       </div>
+      {/* Mostrar el componente de impresión cuando haya una venta seleccionada */}
+            {ventaImprimir && (
+              <ImprimirVenta 
+                venta={ventaImprimir} 
+                onClose={cerrarImpresion} 
+              />
+            )}
     </Layout>
   );
 }

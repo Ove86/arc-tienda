@@ -1,9 +1,143 @@
 import Layout from "@/components/Layout";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabaseClient";
+import PrintIcon from "@/icons/print";
+import PdfIcon from "@/icons/pdf";
 
+function AnoActual(date = new Date()) {
+  const ano = date.getFullYear();
+  const start = new Date(ano, 0, 1); // 1 de enero del año actual
+  const end = new Date(ano, 11, 31); // 31 de diciembre del año actual
+  return { 
+    start: start.toISOString(), 
+    end: end.toISOString() 
+  };
+}
 export default function Anual() {
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [ventas, setVentas] = useState([]);
+  const [gastos, setGastos] = useState([]);
+
+  useEffect(() => {
+      const fetchData = async () => {
+        setLoading(true);
+        const { start, end } = AnoActual();
+  
+        // Fetch ventas_realizadas
+        const { data: ventasData, error: ventasError } = await supabase
+          .from("ventas_realizadas")
+          .select("producto, cantidad, precio, fecha")
+          .gte("fecha", start)
+          .lte("fecha", end)
+          .order("fecha", { ascending: true });
+  
+        // Fetch gastos_realizados
+        const { data: gastosData, error: gastosError } = await supabase
+          .from("gastos_realizados")
+          .select("gasto, coste, fecha")
+          .gte("fecha", start)
+          .lte("fecha", end)
+          .order("fecha", { ascending: true });
+  
+        if (!ventasError && ventasData) setVentas(ventasData);
+        if (!gastosError && gastosData) setGastos(gastosData);
+        setLoading(false);
+      };
+  
+      fetchData();
+    }, []);
+
+    // Sumar precios y gastos
+    const totalVentas = ventas.reduce((sum, v) => sum + (v.precio || 0), 0);
+    const totalGastos = gastos.reduce((sum, g) => sum + (g.coste || 0), 0);
+
+  if (loading) return (
+    <Layout title="Resumen Anual">
+      <div>Cargando...</div>
+    </Layout>
+  );
+
   return (
     <Layout title="Resumen Anual">
-      <div>Anual</div>
+      <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
+        {loading ? (
+          <p>Cargando...</p>
+        ) : (
+          <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[500px] scroll-auto">
+            <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas</h2>
+            <div className="flex flex-col">
+              <table className="w-full border-collapse">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                  <tr>
+                    <th className="px-6 py-3">Producto</th>
+                    <th className="px-6 py-3">Cantidad</th>
+                    <th className="px-6 py-3">Precio</th>
+                    <th className="px-6 py-3">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ventas.map((venta, index) => (
+                  <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700">                
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.producto}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.cantidad}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.precio} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{new Date(venta.fecha).toLocaleDateString()}</td>
+                  </tr>
+                  ))}
+                </tbody>
+              </table>              
+            </div>
+          </div>
+            )}
+          <div className="p-6 border border-gray-500 rounded-lg shadow-lg max-w-[500px] scroll-auto max-h-96">
+            <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos</h2>
+            <div className="flex flex-col">
+              <table className="w-full border-collapse">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 text-left">
+                  <tr>
+                    <th className="px-6 py-3">Gasto</th>
+                    <th className="px-6 py-3">Coste</th>
+                    <th className="px-6 py-3">Fecha</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {gastos.map((gasto, index) => (
+                  <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700 text-left">                
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.coste} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{new Date(gasto.fecha).toLocaleDateString()}</td>
+                  </tr>
+                  ))}
+                </tbody>
+              </table>              
+            </div>
+          </div>
+
+      </div>
+      <div className="flex max-w-xl justify-between items-center mt-10 mx-auto flex-col lg:flex-row mb-8"> 
+        <div className="mb-8 lg:0">
+          <h2 className="max-md:text-center text-2xl font-bold text-red-500">Resumen Anual</h2>
+          <p className="max-md:text-center text-xs mb-6">
+            Desde {new Date(AnoActual().start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })} <br/> hasta {new Date(AnoActual().end).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+          <p className="max-md:text-center"><strong>Total Ventas: </strong> {totalVentas} €</p>
+          <p className="max-md:text-center"><strong>Total Gastos:</strong> {totalGastos} €</p>
+          <p className="max-md:text-center font-semibold">Diferencia: 
+            {totalVentas - totalGastos < 0 ? (
+              <span className="text-red-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
+            ) : (
+              <span className="text-green-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
+            )}
+          </p>
+        </div>
+        <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors lg:ml-8" onClick={() => ImprimirMes(gastos, ventas)}>
+          <PrintIcon className="size-10 fill-transparent stroke-2 stroke-white cursor-pointer"/>
+        </button>
+        <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors">
+          <PdfIcon className="size-10 fill-white cursor-pointer"/>
+        </button>
+      </div>
     </Layout>
-  )
+  );
 }

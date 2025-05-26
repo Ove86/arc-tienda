@@ -15,7 +15,7 @@ export default function VentasPanel() {
         // Recuperar las 5 primeras ventas ordenadas por fecha descendente
         const { data, error } = await supabase
           .from("ventas_realizadas")
-          .select("id, producto, metodo_pago, precio, fecha")
+          .select("id, producto, cantidad, metodo_pago, precio, fecha")
           .order("fecha", { ascending: false })
           .limit(4);
 
@@ -80,6 +80,9 @@ export default function VentasPanel() {
               <div className="flex flex-col w-full text-left">
                 <p className="font-semibold text-gray-500">
                   Producto:<span className=" text-gray-800"> {venta.producto}</span>
+                </p>
+                <p className="font-semibold text-gray-500">
+                  Cantidad:<span className="text-gray-800"> {venta.cantidad}</span>
                 </p>
                 <p className="font-semibold text-gray-500">
                   Método de Pago:<span className="text-gray-800"> {venta.metodo_pago}</span>
