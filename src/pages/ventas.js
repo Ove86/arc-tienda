@@ -3,7 +3,6 @@ import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
 import PrintIcon from "@/icons/print";
 import PapeleraIcon from "@/icons/papelera";
-import PdfIcon from "@/icons/pdf";
 import ImprimirVenta from "@/components/ImprimirVenta";
 
 export default function Ventas() {
@@ -92,12 +91,9 @@ export default function Ventas() {
                   <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
                     {new Date(venta.fecha).toLocaleDateString()}
                   </td>
-                  <td className="px-6 py-4 flex justify-around">
+                  <td className="px-6 py-4 flex justify-start gap-2">
                     <button onClick={()=>imprimirVenta(venta)} title="Imprimir">
                       <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
-                    </button>
-                    <button title="Descargar PDF" onClick={() => generarPDF(venta)}>
-                      <PdfIcon className="fill-red-500 hover:fill-black size-5" />
                     </button>
                     <button onClick={() => borrarVenta(venta.id)} title="Borrar">
                       <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
