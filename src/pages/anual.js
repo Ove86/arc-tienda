@@ -204,12 +204,12 @@ export default function Anual() {
   return (
     <Layout title="Resumen Anual">
       {/* Selector de años */}
-      <div className="flex justify-center gap-4 my-6">
+      <div className="flex justify-center gap-4 my-6 max-md:w-80 mx-auto">
         {lastFiveYears.map(year => (
           <button
             key={year}
             onClick={() => setSelectedYear(year)}
-            className={`px-4 py-2 rounded-md ${selectedYear === year ? 'bg-red-500 text-white' : 'bg-gray-200'}`}
+            className={`px-4 py-2 max-md:text-xs rounded-md ${selectedYear === year ? 'bg-red-500 text-white' : 'bg-gray-200'}`}
           >
             {year}
           </button>
@@ -217,11 +217,11 @@ export default function Anual() {
       </div>
 
       <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[500px] scroll-auto">
+        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] scroll-auto">
           <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas {selectedYear}</h2>
           <div className="flex flex-col text-left">
             <table className="w-full border-collapse">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                 <tr>
                   <th className="px-6 py-3">Producto</th>
                   <th className="px-6 py-3">Cantidad</th>
@@ -230,10 +230,10 @@ export default function Anual() {
               </thead>
               <tbody>
                 {ventasAgrupadas.map((venta, index) => (
-                  <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700">                
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{venta.producto}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-center">{venta.cantidad}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{venta.precio.toFixed(2)} €</td>
+                  <tr key={index} className="bg-white last:border-none border-b">                
+                    <td className="px-6 py-2 font-medium text-gray-900 text-sm">{venta.producto}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-center">{venta.cantidad}</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.precio.toFixed(2)} €</td>
                   </tr>
                 ))}
               </tbody>
@@ -241,11 +241,11 @@ export default function Anual() {
           </div>
         </div>
         
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg max-w-[500px] scroll-auto max-h-96">
+        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] scroll-auto max-h-96">
           <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos {selectedYear}</h2>
           <div className="flex flex-col">
             <table className="w-full border-collapse">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400 text-left">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50 text-left">
                 <tr>
                   <th className="px-6 py-3">Gasto</th>
                   <th className="px-6 py-3">Coste Total</th>

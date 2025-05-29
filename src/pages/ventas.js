@@ -147,10 +147,10 @@ export default function Ventas() {
   return (
     <Layout title="Ventas">
       <div className="flex lg:flex-row flex-col-reverse justify-between items-start">
-        <div className="w-3/4">
+        <div className="lg:w-3/4">
           {ventas.length > 0 ? (
-            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+            <table className="lg:w-full text-sm text-left text-gray-500">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                 <tr>
                   <th scope="col" className="px-6 py-3">Producto</th>
                   <th scope="col" className="px-6 py-3">Cantidad</th>
@@ -162,12 +162,12 @@ export default function Ventas() {
               </thead>
               <tbody>
                 {ventas.map((venta) => (
-                  <tr key={venta.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.producto}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.cantidad}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.metodo_pago}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{venta.precio} €</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <tr key={venta.id} className="bg-white border-b">
+                    <td className="px-6 py-4 font-medium text-gray-900">{venta.producto}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{venta.cantidad}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{venta.metodo_pago}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{venta.precio} €</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">
                       {new Date(venta.fecha).toLocaleDateString()}
                     </td>
                     <td className="px-6 py-4 flex justify-start gap-2">
@@ -188,7 +188,7 @@ export default function Ventas() {
             </p>
           )}
         </div>
-        <div className="w-1/4 sticky" id="filtros">
+        <div className="w-full lg:w-1/4 mb-4 lg:mb-0 lg:sticky" id="filtros">
           <form className="flex flex-col py-4 px-6">
             <label htmlFor="mes" className="text-xs text-gray-600">Mes:</label>
             <select 
@@ -196,7 +196,7 @@ export default function Ventas() {
               name="mes" 
               value={filtros.mes}
               onChange={handleFiltroChange}
-              className="mb-4 border border-gray-300 rounded p-2"
+              className="mb-4 border border-gray-300 rounded p-2 w-full"
             >
               <option value="todos">Todos los meses</option>
               {mesesDisponibles.map(mes => (

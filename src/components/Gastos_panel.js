@@ -55,7 +55,7 @@ export default function GastosPanel() {
   }
   
   return (
-    <div className="p-6 text-center lg:w-96 max-h-96 border border-gray-300 rounded-lg shadow-md scrollbar-y">
+    <div className="p-6 text-center w-full lg:w-96 max-h-96 border border-gray-300 rounded-lg shadow-md scrollbar-y">
       <h1 className="text-xl font-semibold mb-2 text-center">Últimos gastos realizados</h1>
 
       {gastos.length > 0 ? (

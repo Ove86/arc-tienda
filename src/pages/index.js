@@ -50,7 +50,7 @@ export default function Home() {
     <Layout title="Inicio de sesión">
 
 
-      <main className="flex flex-col items-center justify-between p-24">
+      <main className="flex flex-col items-center justify-between lg:p-24">
         {!user ? (
           <form className="border border-gray-500 p-6 text-gray-800 rounded-lg flex flex-col shadow-lg" onSubmit={handleLogin}>
             <label className="text-xs">Usuario:</label>
@@ -80,7 +80,7 @@ export default function Home() {
           </form>
         ):(
           // Mostrar el usuario y un boton para cerrar sesión
-          <div className="border border-gray-500 p-6 text-gray-800 rounded-lg flex flex-col shadow-lg gap-6">
+          <div className="border border-gray-500 p-6 text-gray-800 rounded-lg flex flex-col shadow-lg gap-6 max-md:w-10/12 w-1/3">
             <p className="text-center">Bienvenido, <br/> {user.email}</p>
             <a href="/mainPanel" className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-center">Ir al panel principal</a>
             <button onClick={handleLogout} className="bg-gray-800 hover:bg-black text-white font-bold py-2 px-4 rounded">

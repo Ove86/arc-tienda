@@ -73,9 +73,9 @@ export default function Gastos() {
             Mostrar todos los gastos
           </button>
         ) : (
-          <div className="w-full max-w-6xl p-6 flex flex-col items-start mb-8">
-            <table className="w-full text-sm text-left text-gray-500 dark:text-gray-400">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+          <div className="w-full lg:max-w-6xl p-6 flex flex-col items-start mb-8">
+            <table className="w-full text-sm text-left text-gray-500">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
                 <tr>
                   <th scope="col" className="px-6 py-3">Gasto</th>
                   <th scope="col" className="px-6 py-3">Coste</th>
@@ -86,13 +86,13 @@ export default function Gastos() {
               </thead>
               <tbody>
                 {gastos.map((gasto) => (
-                  <tr key={gasto.id} className="bg-white border-b dark:bg-gray-800 dark:border-gray-700">
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.gasto}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.coste} €</td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">
+                  <tr key={gasto.id} className="bg-white border-b">
+                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.gasto}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.coste} €</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">
                       {new Date(gasto.fecha).toLocaleDateString()}
                     </td>
-                    <td className="px-6 py-4 font-medium text-gray-900 dark:text-white">{gasto.metodo_pago}</td>
+                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.metodo_pago}</td>
                     <td className="px-6 py-4">
                       <button onClick={() => borrarGasto(gasto.id)} title="Borrar">
                         <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
