@@ -73,27 +73,35 @@ export default function Gastos() {
             Mostrar todos los gastos
           </button>
         ) : (
-          <div className="w-full lg:max-w-6xl p-6 flex flex-col items-start mb-8">
-            <table className="w-full text-sm text-left text-gray-500">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+          <div className="w-full lg:max-w-4xl p-2 sm:p-6 flex flex-col items-start mb-8 overflow-x-auto">
+            <table className="min-w-full text-sm text-left text-gray-500">
+              <thead className="text-xs text-gray-700 uppercase bg-gray-50 hidden sm:table-header-group">
                 <tr>
-                  <th scope="col" className="px-6 py-3">Gasto</th>
-                  <th scope="col" className="px-6 py-3">Coste</th>
-                  <th scope="col" className="px-6 py-3">Fecha</th>
-                  <th scope="col" className="px-6 py-3">Método de Pago</th>
-                  <th scope="col" className="px-6 py-3">Acciones</th>
+                  <th scope="col" className="px-4 py-3">Gasto / Coste</th>
+                  <th scope="col" className="px-4 py-3">Fecha / Método</th>
+                  <th scope="col" className="px-4 py-3">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {gastos.map((gasto) => (
-                  <tr key={gasto.id} className="bg-white border-b">
-                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.gasto}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.coste} €</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">
-                      {new Date(gasto.fecha).toLocaleDateString()}
+                  <tr key={gasto.id} className="bg-white border-b block sm:table-row mb-4 sm:mb-0 rounded sm:rounded-none shadow sm:shadow-none">
+                    <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
+                      <div>
+                        <span className="font-bold">Gasto:</span> {gasto.gasto}
+                      </div>
+                      <div>
+                        <span className="font-bold">Coste:</span> {gasto.coste} €
+                      </div>
                     </td>
-                    <td className="px-6 py-4 font-medium text-gray-900">{gasto.metodo_pago}</td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
+                      <div>
+                        <span className="font-bold">Fecha:</span> {new Date(gasto.fecha).toLocaleDateString()}
+                      </div>
+                      <div>
+                        <span className="font-bold">Método:</span> {gasto.metodo_pago}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2 block sm:table-cell">
                       <button onClick={() => borrarGasto(gasto.id)} title="Borrar">
                         <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
                       </button>

@@ -28,7 +28,7 @@ export default function Header() {
 
   return (
     
-    <nav className="bg-white border-gray-200 dark:bg-gray-900">
+    <nav className="bg-white border-gray-200">
       <div className="w-full flex flex-wrap items-center justify-between p-8">
         <a href="/" className="flex items-center space-x-3 rtl:space-x-reverse">
             <Image src="/logo.svg" alt="Logo ARC" width={100} height={100} className="h-8" />

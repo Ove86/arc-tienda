@@ -147,41 +147,71 @@ export default function Ventas() {
   return (
     <Layout title="Ventas">
       <div className="flex lg:flex-row flex-col-reverse justify-between items-start">
-        <div className="lg:w-3/4">
+        <div className="lg:w-3/4 w-full">
           {ventas.length > 0 ? (
-            <table className="lg:w-full text-sm text-left text-gray-500">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-                <tr>
-                  <th scope="col" className="px-6 py-3">Producto</th>
-                  <th scope="col" className="px-6 py-3">Cantidad</th>
-                  <th scope="col" className="px-6 py-3">Método de Pago</th>
-                  <th scope="col" className="px-6 py-3">Precio</th>
-                  <th scope="col" className="px-6 py-3">Fecha</th>
-                  <th scope="col" className="px-6 py-3">Acciones</th>
-                </tr>
-              </thead>
-              <tbody>
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm text-left text-gray-500 hidden sm:table">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                  <tr>
+                    <th scope="col" className="px-6 py-3">Producto</th>
+                    <th scope="col" className="px-6 py-3">Cantidad</th>
+                    <th scope="col" className="px-6 py-3">Método de Pago</th>
+                    <th scope="col" className="px-6 py-3">Precio</th>
+                    <th scope="col" className="px-6 py-3">Fecha</th>
+                    <th scope="col" className="px-6 py-3">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {ventas.map((venta) => (
+                    <tr key={venta.id} className="bg-white border-b">
+                      <td className="px-6 py-4 font-medium text-gray-900">{venta.producto}</td>
+                      <td className="px-6 py-4 font-medium text-gray-900">{venta.cantidad}</td>
+                      <td className="px-6 py-4 font-medium text-gray-900">{venta.metodo_pago}</td>
+                      <td className="px-6 py-4 font-medium text-gray-900">{venta.precio} €</td>
+                      <td className="px-6 py-4 font-medium text-gray-900">
+                        {new Date(venta.fecha).toLocaleDateString()}
+                      </td>
+                      <td className="px-6 py-4 flex justify-start gap-2">
+                        <button onClick={() => imprimirVenta(venta)} title="Imprimir">
+                          <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
+                        </button>
+                        <button onClick={() => borrarVenta(venta.id)} title="Borrar">
+                          <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {/* Mobile cards */}
+              <div className="sm:hidden flex flex-col gap-4">
                 {ventas.map((venta) => (
-                  <tr key={venta.id} className="bg-white border-b">
-                    <td className="px-6 py-4 font-medium text-gray-900">{venta.producto}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">{venta.cantidad}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">{venta.metodo_pago}</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">{venta.precio} €</td>
-                    <td className="px-6 py-4 font-medium text-gray-900">
-                      {new Date(venta.fecha).toLocaleDateString()}
-                    </td>
-                    <td className="px-6 py-4 flex justify-start gap-2">
+                  <div key={venta.id} className="bg-white rounded shadow p-4 border">
+                    <div className="flex justify-between items-center mb-2">
+                      <span className="font-bold text-gray-900">{venta.producto}</span>
+                      <span className="text-xs text-gray-500">{new Date(venta.fecha).toLocaleDateString()}</span>
+                    </div>
+                    <div className="text-sm text-gray-700 mb-1">
+                      <span className="font-semibold">Cantidad:</span> {venta.cantidad}
+                    </div>
+                    <div className="text-sm text-gray-700 mb-1">
+                      <span className="font-semibold">Método de Pago:</span> {venta.metodo_pago}
+                    </div>
+                    <div className="text-sm text-gray-700 mb-2">
+                      <span className="font-semibold">Precio:</span> {venta.precio} €
+                    </div>
+                    <div className="flex gap-2">
                       <button onClick={() => imprimirVenta(venta)} title="Imprimir">
                         <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                       </button>
                       <button onClick={() => borrarVenta(venta.id)} title="Borrar">
                         <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
                       </button>
-                    </td>
-                  </tr>
+                    </div>
+                  </div>
                 ))}
-              </tbody>
-            </table>
+              </div>
+            </div>
           ) : (
             <p className="text-gray-600 p-6 text-center">
               {ventasOriginales.length === 0 ? "No hay ventas recientes." : "No hay ventas que coincidan con los filtros."}
