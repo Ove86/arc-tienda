@@ -30,7 +30,7 @@ export default function Header() {
     
     <nav className="bg-white border-gray-200">
       <div className="w-full flex flex-wrap items-center justify-between p-8">
-        <a href="/" className="flex items-center space-x-3 rtl:space-x-reverse">
+        <a href="/mainPanel" className="flex items-center space-x-3 rtl:space-x-reverse">
             <Image src="/logo.svg" alt="Logo ARC" width={100} height={100} className="h-8" />
         </a>
         <button data-collapse-toggle="navbar-default" type="button" className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 " aria-controls="navbar-default" aria-expanded="false" id="navbar" onClick={toggleMenu}>

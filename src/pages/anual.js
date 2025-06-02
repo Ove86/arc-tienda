@@ -217,7 +217,7 @@ export default function Anual() {
       </div>
 
       <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] scroll-auto">
+        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] max-h-[400px] overflow-y-auto scroll-auto">
           <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas {selectedYear}</h2>
           <div className="flex flex-col text-left">
             <table className="w-full border-collapse">
@@ -241,14 +241,14 @@ export default function Anual() {
           </div>
         </div>
         
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] scroll-auto max-h-96">
+        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] max-h-[400px] overflow-y-auto scroll-auto">
           <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos {selectedYear}</h2>
           <div className="flex flex-col">
             <table className="w-full border-collapse">
               <thead className="text-xs text-gray-700 uppercase bg-gray-50 text-left">
                 <tr>
                   <th className="px-6 py-3">Gasto</th>
-                  <th className="px-6 py-3">Coste Total</th>
+                  <th className="px-6 py-3 text-right">Coste Total</th>
                 </tr>
               </thead>
               <tbody>
