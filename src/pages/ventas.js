@@ -2,6 +2,7 @@ import Layout from "@/components/Layout";
 import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
 import PrintIcon from "@/icons/print";
+import UpDownArrowIcon from "@/icons/flechas";
 import PapeleraIcon from "@/icons/papelera";
 import ImprimirVenta from "@/components/ImprimirVenta";
 
@@ -122,13 +123,6 @@ export default function Ventas() {
     setVentaImprimir(null);
   };
 
-  const handleFiltroChange = (e) => {
-    const { name, value } = e.target;
-    setFiltros(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
 
   if (loading) {
     return <p className="text-gray-600 p-6 text-center">Cargando ventas...</p>;
@@ -144,10 +138,34 @@ export default function Ventas() {
     "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
   ];
 
+
+
   return (
     <Layout title="Ventas">
+      <div className="flex justify-start max-md:overflow-x-scroll lg:justify-center gap-4 my-6 mx-auto text-xs px-4">
+        { mesesDisponibles.map(mes => (
+          <div key={`mes-group-${mes}`} className="flex gap-2">
+            <button
+              key={mes}
+              onClick={() => setFiltros(prev => ({ ...prev, mes: mes.toString() }))}
+              className={`px-4 py-2 rounded ${filtros.mes === mes.toString() ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-800'}`}
+              title={`Filtrar por ${nombresMeses[mes]}`}
+            >
+              {nombresMeses[mes]}
+            </button>
+          </div>
+        )) }
+            <button
+              key="todos"
+              onClick={() => setFiltros(prev => ({ ...prev, mes: "todos" }))}
+              className={`px-4 py-2 rounded ${filtros.mes === "todos" ? 'bg-red-500 text-white' : 'bg-gray-200 text-gray-800'}`}
+              title="Mostrar todos los meses"
+            >
+              Todos
+            </button>  
+      </div>
       <div className="flex lg:flex-row flex-col-reverse justify-between items-start">
-        <div className="lg:w-3/4 w-full">
+        <div className="w-full px-2 md:px-6 max-w-6xl mx-auto">
           {ventas.length > 0 ? (
             <div className="overflow-x-auto">
               <table className="min-w-full text-sm text-left text-gray-500 hidden sm:table">
@@ -157,18 +175,26 @@ export default function Ventas() {
                     <th scope="col" className="px-6 py-3">Cantidad</th>
                     <th scope="col" className="px-6 py-3">Método de Pago</th>
                     <th scope="col" className="px-6 py-3">Precio</th>
-                    <th scope="col" className="px-6 py-3">Fecha</th>
+                    <th scope="col" className="px-6 py-3">Fecha
+                      <button
+                        onClick={() => setFiltros(prev => ({ ...prev, fecha: prev.fecha === "nueva" ? "vieja" : "nueva" }))}
+                        className="ml-2 hover:stroke-red-500 stroke-gray-500"
+                        title={`Ordenar por fecha ${filtros.fecha === "nueva" ? "de más nueva a más vieja" : "de más vieja a más nueva"}`}
+                      >
+                        <UpDownArrowIcon className="size-4 inline-block" />
+                      </button>
+                    </th>
                     <th scope="col" className="px-6 py-3">Acciones</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ventas.map((venta) => (
                     <tr key={venta.id} className="bg-white border-b">
-                      <td className="px-6 py-4 font-medium text-gray-900">{venta.producto}</td>
-                      <td className="px-6 py-4 font-medium text-gray-900">{venta.cantidad}</td>
-                      <td className="px-6 py-4 font-medium text-gray-900">{venta.metodo_pago}</td>
-                      <td className="px-6 py-4 font-medium text-gray-900">{venta.precio} €</td>
-                      <td className="px-6 py-4 font-medium text-gray-900">
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.producto}</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.cantidad}</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.metodo_pago}</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.precio} €</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">
                         {new Date(venta.fecha).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 flex justify-start gap-2">
@@ -218,77 +244,7 @@ export default function Ventas() {
             </p>
           )}
         </div>
-        <div className="w-full lg:w-1/4 mb-4 lg:mb-0 lg:sticky" id="filtros">
-          <form className="flex flex-col py-4 px-6">
-            <label htmlFor="mes" className="text-xs text-gray-600">Mes:</label>
-            <select 
-              id="mes" 
-              name="mes" 
-              value={filtros.mes}
-              onChange={handleFiltroChange}
-              className="mb-4 border border-gray-300 rounded p-2 w-full"
-            >
-              <option value="todos">Todos los meses</option>
-              {mesesDisponibles.map(mes => (
-                <option key={mes} value={mes}>
-                  {nombresMeses[mes]}
-                </option>
-              ))}
-            </select>
 
-            <label htmlFor="fecha" className="text-xs text-gray-600">Orden por fecha:</label>
-            <select 
-              id="fecha" 
-              name="fecha" 
-              value={filtros.fecha}
-              onChange={handleFiltroChange}
-              className="mb-4 border border-gray-300 rounded p-2"
-            >
-              <option value="vieja">De más vieja a más nueva</option>
-              <option value="nueva">De más nueva a más vieja</option>
-            </select>
-
-            <label htmlFor="producto" className="text-xs text-gray-600">Orden por producto:</label>
-            <select 
-              id="producto" 
-              name="producto" 
-              value={filtros.producto}
-              onChange={handleFiltroChange}
-              className="mb-4 border border-gray-300 rounded p-2"
-            >
-              <option value="AZ">De la A a la Z</option>
-              <option value="ZA">De la Z a la A</option>
-            </select>
-
-            <label htmlFor="metodoPago" className="text-xs text-gray-600">Método de pago:</label>
-            <select 
-              id="metodoPago" 
-              name="metodoPago" 
-              value={filtros.metodoPago}
-              onChange={handleFiltroChange}
-              className="mb-4 border border-gray-300 rounded p-2"
-            >
-              <option value="todos">Todos</option>
-              <option value="tarjeta">Tarjeta de crédito</option>
-              <option value="efectivo">Efectivo</option>
-              <option value="transferencia">Transferencia / Bizum</option>
-            </select>
-
-            <label htmlFor="precio" className="text-xs text-gray-600">Precio:</label>
-            <select 
-              id="precio" 
-              name="precio" 
-              value={filtros.precio}
-              onChange={handleFiltroChange}
-              className="border border-gray-300 rounded p-2"
-            >
-              <option value="todos">Todos</option>
-              <option value="menor100">Menor o igual a 100€</option>
-              <option value="menor400">Menor o igual a 400€</option>
-              <option value="mayor400">Mayor a 400€</option>
-            </select>
-          </form>
-        </div>
       </div>
       {ventaImprimir && (
         <ImprimirVenta 

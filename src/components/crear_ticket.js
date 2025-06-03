@@ -52,9 +52,9 @@ export default function CrearTicket() {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    const { producto, metodoPago, cantidad, costo } = formData;
+    const { producto, fecha, metodoPago, cantidad, costo } = formData;
 
-    if (!producto || !metodoPago || !costo) {
+    if (!producto || !metodoPago || !costo || !cantidad) {
       alert("Por favor completa todos los campos.");
       return;
     }
@@ -66,7 +66,7 @@ export default function CrearTicket() {
         metodo_pago: metodoPago,
         precio: parseFloat(costo), // Guarda la referencia del usuario
         cantidad: parseInt(cantidad, 10), // Convierte a entero
-        fecha: new Date(), // Guarda la fecha actual
+        fecha: new Date(fecha), // Guarda la fecha actual
       },
     ]);
 
@@ -99,6 +99,16 @@ export default function CrearTicket() {
             </option>
           ))}
         </select>
+
+        <label htmlFor="fecha" className="text-xs text-gray-800">Fecha:</label>
+        <input
+          name="fecha"
+          type="date"
+          id="fecha"
+          value={formData.fecha instanceof Date ? formData.fecha.toISOString().split('T')[0] : formData.fecha}
+          onChange={handleChange}
+          className="w-full p-2 border rounded mb-4"
+        />
 
         <label htmlFor="metodoPago" className="text-xs text-gray-800">Método de Pago:</label>
         <select

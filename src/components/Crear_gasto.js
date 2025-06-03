@@ -49,7 +49,7 @@ export default function CrearGasto() {
 
     const { gasto, metodoPago, costo, Fecha } = formData;
 
-    if (!gasto || !metodoPago || !costo || !Fecha) {
+    if (!gasto || !metodoPago || !costo) {
       alert("Por favor completa todos los campos.");
       return;
     }
