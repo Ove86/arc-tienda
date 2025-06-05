@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import PrintIcon from "@/icons/print";
 import PdfIcon from "@/icons/pdf";
+import GraficoVentasMensuales from "@/components/grafico_barras_mes";
+import GraficoGastosMensuales from "@/components/grafico_gastos_mes";
 
 function AnoActual(date = new Date()) {
   const ano = date.getFullYear();
@@ -264,7 +266,7 @@ export default function Anual() {
         </div>
       </div>
 
-      <div className="flex max-w-xl justify-between items-center mt-10 mx-auto flex-col lg:flex-row mb-8"> 
+      <div className="flex max-w-xl justify-between items-center mt-10 mx-auto flex-col lg:flex-row"> 
         <div className="mb-8 lg:0">
           <h2 className="max-md:text-center text-2xl font-bold text-red-500">Resumen Anual {selectedYear}</h2>
           <p className="max-md:text-center text-xs mb-6">
@@ -286,6 +288,10 @@ export default function Anual() {
         <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors">
           <PdfIcon className="size-10 fill-white cursor-pointer"/>
         </button>
+      </div>
+      <div className="flex justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8" id="grafico-por-mes">
+        <div><GraficoVentasMensuales ventas={ventas} selectedYear={selectedYear} /></div>
+        <div><GraficoGastosMensuales gastos={gastos} selectedYear={selectedYear} /></div>
       </div>
     </Layout>
   );

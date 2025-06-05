@@ -55,9 +55,11 @@ export default function Header() {
             <li>
               <a href="/anual" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Resumen Anual</a>
             </li>
+            {/*
             <li>
               <a href="/facturas" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Facturas</a>
             </li>
+            */}
             <li>
               <button type="button" className="bg-red-500 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded text-xs" onClick={handleLogout}>Cerrar Sesión</button>
             </li>
