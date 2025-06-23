@@ -227,7 +227,7 @@ export default function Anual() {
                 <tr>
                   <th className="px-6 py-3">Producto</th>
                   <th className="px-6 py-3">Cantidad</th>
-                  <th className="px-6 py-3">Precio Total</th>
+                  <th className="px-6 py-3 text-right">Total</th>
                 </tr>
               </thead>
               <tbody>

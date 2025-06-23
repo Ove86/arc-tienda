@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 function getMonthRange(date = new Date()) {
   const year = date.getFullYear();
   const month = date.getMonth();
-  const start = new Date(year, month, 2);
+  const start = new Date(year, month, 1);
   const end = new Date(year, month + 1, 0);
   return {
     start: start.toISOString(),
@@ -55,13 +55,25 @@ export default function Mensual() {
   const totalVentas = ventas.reduce((sum, v) => sum + (v.precio || 0), 0);
   const totalGastos = gastos.reduce((sum, g) => sum + (g.coste || 0), 0);
 
+  // Agrupar ventas por producto y sumar cantidades y precios
+  const ventasAgrupadas = ventas.reduce((acc, venta) => {
+    const key = venta.producto;
+    if (!acc[key]) {
+      acc[key] = { ...venta, cantidad: 0, precio: 0 };
+    }
+    acc[key].cantidad += venta.cantidad || 0;
+    acc[key].precio += venta.precio || 0;
+    return acc;
+  }, {});
+  const ventasArray = Object.values(ventasAgrupadas);
+
   return (
     <Layout title="Resumen Mensual">
       <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
         {loading ? (
           <p>Cargando...</p>
         ) : (
-          <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-full max-w-md lg:w-[500px] scroll-auto overflow-x-auto">
+          <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-full max-w-md lg:w-[500px] scroll-auto max-h-96 overflow-x-auto">
             <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas</h2>
             <div className="flex flex-col">
               <table className="w-full border-collapse min-w-[400px]">
@@ -70,16 +82,14 @@ export default function Mensual() {
                     <th className="px-2 py-3">Producto</th>
                     <th className="px-2 py-3">Cantidad</th>
                     <th className="px-2 py-3">Precio</th>
-                    <th className="px-2 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {ventas.map((venta, index) => (
+                  {ventasArray.map((venta, index) => (
                   <tr key={index} className="bg-white border-b">                
                     <td className="px-2 py-2 font-medium text-sm">{venta.producto}</td>
                     <td className="px-2 py-2 font-medium text-sm">{venta.cantidad}</td>
                     <td className="px-2 py-2 font-medium text-sm">{venta.precio} €</td>
-                    <td className="px-2 py-2 font-medium text-sm">{new Date(venta.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}
                 </tbody>
