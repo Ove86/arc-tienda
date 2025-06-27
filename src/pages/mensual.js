@@ -69,7 +69,7 @@ export default function Mensual() {
 
   return (
     <Layout title="Resumen Mensual">
-      <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
+      <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start px-2">
         {loading ? (
           <p>Cargando...</p>
         ) : (

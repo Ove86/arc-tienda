@@ -289,7 +289,7 @@ export default function Anual() {
           <PdfIcon className="size-10 fill-white cursor-pointer"/>
         </button>
       </div>
-      <div className="flex justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8" id="grafico-por-mes">
+      <div className="flex flex-col md:flex-row justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8" id="grafico-por-mes">
         <div><GraficoVentasMensuales ventas={ventas} selectedYear={selectedYear} /></div>
         <div><GraficoGastosMensuales gastos={gastos} selectedYear={selectedYear} /></div>
       </div>
