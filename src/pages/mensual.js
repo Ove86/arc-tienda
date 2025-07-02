@@ -1,4 +1,3 @@
-import ImprimirMensual from "@/components/ImprimirMensual";
 import Layout from "@/components/Layout";
 import PdfIcon from "@/icons/pdf";
 import PrintIcon from "@/icons/print";
@@ -8,7 +7,7 @@ import { useEffect, useState } from "react";
 function getMonthRange(date = new Date()) {
   const year = date.getFullYear();
   const month = date.getMonth();
-  const start = new Date(year, month, 1);
+  const start = new Date(year, month, 2);
   const end = new Date(year, month + 1, 0);
   return {
     start: start.toISOString(),
@@ -82,14 +81,16 @@ export default function Mensual() {
                     <th className="px-2 py-3">Producto</th>
                     <th className="px-2 py-3">Cantidad</th>
                     <th className="px-2 py-3">Precio</th>
+                    <th className="px-2 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ventasArray.map((venta, index) => (
-                  <tr key={index} className="bg-white border-b">                
+                  <tr key={index} className="bg-white border-b text-center">                
                     <td className="px-2 py-2 font-medium text-sm">{venta.producto}</td>
                     <td className="px-2 py-2 font-medium text-sm">{venta.cantidad}</td>
                     <td className="px-2 py-2 font-medium text-sm">{venta.precio} €</td>
+                    <td className="px-2 py-2 font-medium text-sm">{new Date(venta.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}
                 </tbody>
@@ -127,7 +128,7 @@ export default function Mensual() {
           <h2 className="max-md:text-center text-2xl font-bold text-red-500">Resumen Mensual</h2>
           <p className="max-md:text-center text-xs mb-6">Desde {new Date(getMonthRange().start).toLocaleDateString()} hasta {new Date(getMonthRange().end).toLocaleDateString()}</p>
           <p className="max-md:text-center"><strong>Total Ventas: </strong> {totalVentas} €</p>
-          <p className="max-md:text-center"><strong>Total Gastos:</strong> {totalGastos} €</p>
+          <p className="max-md:text-center"><strong>Total Gastos:</strong> {totalGastos.toFixed(2)} €</p>
           <p className="max-md:text-center font-semibold">Diferencia: 
             {totalVentas - totalGastos < 0 ? (
               <span className="text-red-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
