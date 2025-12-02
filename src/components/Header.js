@@ -1,33 +1,72 @@
-import { supabase } from '../lib/supabaseClient';
-import { useState } from 'react';
-import { useRouter } from 'next/router';
+import { useEffect, useState } from 'react'
+import { useRouter } from 'next/router'
+import {supabase} from '../lib/supabaseClient';
 import Image from "next/image";
 
 export default function Header() {
-  const [user, setUser] = useState(null);
-  const router = useRouter();
+  const router = useRouter()
+  const [isLoading, setIsLoading] = useState(true)
+  const [session, setSession] = useState(null)
 
-  // Esconcer e iniciar el menu
+  useEffect(() => {
+    let mounted = true
+
+    async function checkSession() {
+      try {
+        let currentSession = null
+        if (supabase.auth && typeof supabase.auth.getSession === 'function') {
+          const { data } = await supabase.auth.getSession()
+          currentSession = data?.session ?? null
+        } else if (supabase.auth && typeof supabase.auth.session === 'function') {
+          currentSession = supabase.auth.session()
+        }
+        if (!mounted) return
+        setSession(currentSession)
+      } catch (err) {
+        if (!mounted) return
+        setSession(null)
+      } finally {
+        if (mounted) setIsLoading(false)
+      }
+    }
+
+    checkSession()
+
+    const listener = supabase.auth?.onAuthStateChange?.((event, payload) => {
+      const newSession = payload?.session ?? payload ?? null
+      if (mounted) setSession(newSession)
+    }) || null
+
+    return () => {
+      mounted = false
+      try {
+        if (listener?.data?.unsubscribe) listener.data.unsubscribe()
+        if (listener?.subscription?.unsubscribe) listener.subscription.unsubscribe()
+        if (typeof listener === 'function') listener()
+      } catch (e) { /* ignore */ }
+    }
+  }, [])
+
+  // Esconder/mostrar el menu responsive
   const toggleMenu = () => {
     const button = document.querySelector('[data-collapse-toggle="navbar-default"]');
     const menu = document.getElementById('navbar-default');
-    if (button) {
-      if (menu) {
-        menu.classList.toggle('hidden');
-        menu.classList.toggle('block');
-      }
+    if (button && menu) {
+      menu.classList.toggle('hidden');
+      menu.classList.toggle('block');
     }
   };
   
-  // Salir de la sesion
+  // Salir de la sesión
   const handleLogout = async () => {
-      await supabase.auth.signOut();
-      setUser(null); // Limpia el usuario del estado
-      router.push('/');
-    };
+    await supabase.auth.signOut();
+    setSession(null);
+    router.push('/');
+  };
+
+  if (isLoading) return null // opcional: spinner ligero
 
   return (
-    
     <nav className="bg-white border-gray-200">
       <div className="w-full flex flex-wrap items-center justify-between p-8">
         <a href="/mainPanel" className="flex items-center space-x-3 rtl:space-x-reverse">
@@ -55,18 +94,19 @@ export default function Header() {
             <li>
               <a href="/anual" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Resumen Anual</a>
             </li>
-            {/*
-            <li>
+            {/* <li>
               <a href="/facturas" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Facturas</a>
-            </li>
-            */}
+            </li> */}
             <li>
-              <button type="button" className="bg-red-500 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded text-xs" onClick={handleLogout}>Cerrar Sesión</button>
+              {session ? (
+                <button type="button" className="bg-gray-900 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded text-xs" onClick={handleLogout}>Cerrar Sesión</button>
+              ) : (
+                <a href="/" className="bg-red-500 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded text-xs">Iniciar Sesión</a>
+              )}
             </li>
           </ul>
         </div>
       </div>
     </nav>
-    
   )
 }

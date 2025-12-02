@@ -204,7 +204,7 @@ export default function Anual() {
   };
 
   return (
-    <Layout title="Resumen Anual">
+    <>
       {/* Selector de años */}
       <div className="flex justify-center gap-4 my-6 max-md:w-80 mx-auto">
         {lastFiveYears.map(year => (
@@ -293,6 +293,7 @@ export default function Anual() {
         <div><GraficoVentasMensuales ventas={ventas} selectedYear={selectedYear} /></div>
         <div><GraficoGastosMensuales gastos={gastos} selectedYear={selectedYear} /></div>
       </div>
-    </Layout>
+  </>
   );
 }
+Anual.requireAuth = true;

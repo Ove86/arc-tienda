@@ -1,4 +1,3 @@
-import Layout from "@/components/Layout";
 import { supabase } from "@/lib/supabaseClient";
 import { useEffect, useState } from "react";
 import PrintIcon from "@/icons/print";
@@ -141,7 +140,7 @@ export default function Ventas() {
 
 
   return (
-    <Layout title="Ventas">
+    <>
       <div className="flex justify-start max-md:overflow-x-scroll lg:justify-center gap-4 my-6 mx-auto text-xs px-4">
         { mesesDisponibles.map(mes => (
           <div key={`mes-group-${mes}`} className="flex gap-2">
@@ -252,6 +251,8 @@ export default function Ventas() {
           onClose={cerrarImpresion} 
         />
       )}
-    </Layout>
+    </>
   );
 }
+
+Ventas.requireAuth = true

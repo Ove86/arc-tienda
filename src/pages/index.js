@@ -47,9 +47,6 @@ export default function Home() {
   }, []);
 
   return (
-    <Layout title="Inicio de sesión">
-
-
       <main className="flex flex-col items-center justify-between lg:p-24">
         {!user ? (
           <form className="border border-gray-500 p-6 text-gray-800 rounded-lg flex flex-col shadow-lg" onSubmit={handleLogin}>
@@ -89,6 +86,7 @@ export default function Home() {
           </div>
         )}
       </main>
-    </Layout>
   );
 }
+
+Home.requireAuth = false;

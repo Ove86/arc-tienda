@@ -1,4 +1,3 @@
-import Layout from "@/components/Layout";
 import PdfIcon from "@/icons/pdf";
 import PrintIcon from "@/icons/print";
 import { supabase } from "@/lib/supabaseClient";
@@ -14,7 +13,6 @@ function getMonthRange(date = new Date()) {
     end: end.toISOString(),
   };
 }
-
 
 export default function Mensual() {
   const [ventas, setVentas] = useState([]);
@@ -67,7 +65,7 @@ export default function Mensual() {
   const ventasArray = Object.values(ventasAgrupadas);
 
   return (
-    <Layout title="Resumen Mensual">
+    <>
       <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start px-2">
         {loading ? (
           <p>Cargando...</p>
@@ -144,6 +142,8 @@ export default function Mensual() {
           <PdfIcon className="size-10 fill-white cursor-pointer"/>
         </button>
       </div>
-    </Layout>
+    </>
   )
 }
+
+Mensual.requireAuth = true;
