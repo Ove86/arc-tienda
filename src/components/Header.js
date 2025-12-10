@@ -99,6 +99,7 @@ export default function Header() {
             </li> */}
             <li>
               {session ? (
+  
                 <button type="button" className="bg-gray-900 hover:bg-gray-700 text-white font-semibold py-2 px-4 rounded text-xs" onClick={handleLogout}>Cerrar Sesión</button>
               ) : (
                 <a href="/" className="bg-red-500 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded text-xs">Iniciar Sesión</a>
