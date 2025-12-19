@@ -22,15 +22,15 @@ function agruparVentas(ventas) {
   const ventasAgrupadas = {};
   
   ventas.forEach(venta => {
-    if (!ventasAgrupadas[venta.producto]) {
-      ventasAgrupadas[venta.producto] = {
-        producto: venta.producto,
+    if (!ventasAgrupadas[venta.nombre_producto]) {
+      ventasAgrupadas[venta.nombre_producto] = {
+        producto: venta.nombre_producto,
         cantidad: 0,
-        precio: 0
+        total: 0
       };
     }
-    ventasAgrupadas[venta.producto].cantidad += venta.cantidad || 0;
-    ventasAgrupadas[venta.producto].precio += venta.precio || 0;
+    ventasAgrupadas[venta.nombre_producto].cantidad += venta.cantidad || 0;
+    ventasAgrupadas[venta.nombre_producto].total += venta.importe || 0;
   });
   
   return Object.values(ventasAgrupadas);
@@ -40,14 +40,14 @@ function agruparVentas(ventas) {
 function agruparGastos(gastos) {
   const gastosAgrupados = {};
   
-  gastos.forEach(gasto => {
-    if (!gastosAgrupados[gasto.gasto]) {
-      gastosAgrupados[gasto.gasto] = {
-        gasto: gasto.gasto,
-        coste: 0
+  gastos.forEach(g => {
+    if (!gastosAgrupados[g.nombre_gasto]) {
+      gastosAgrupados[g.nombre_gasto] = {
+        gasto: g.nombre_gasto,
+        total: 0
       };
     }
-    gastosAgrupados[gasto.gasto].coste += gasto.coste || 0;
+    gastosAgrupados[g.nombre_gasto].total += g.importe || 0;
   });
   
   return Object.values(gastosAgrupados);
@@ -68,16 +68,16 @@ export default function Anual() {
 
       // Fetch ventas_realizadas
       const { data: ventasData, error: ventasError } = await supabase
-        .from("ventas_realizadas")
-        .select("producto, cantidad, precio, fecha")
+        .from("VENTAS_REALIZADAS")
+        .select("nombre_producto, cantidad, importe, fecha")
         .gte("fecha", start)
         .lte("fecha", end)
         .order("fecha", { ascending: true });
 
       // Fetch gastos_realizados
       const { data: gastosData, error: gastosError } = await supabase
-        .from("gastos_realizados")
-        .select("gasto, coste, fecha")
+        .from("GASTOS_REALIZADOS")
+        .select("nombre_gasto, importe, fecha")
         .gte("fecha", start)
         .lte("fecha", end)
         .order("fecha", { ascending: true });
@@ -97,8 +97,8 @@ export default function Anual() {
   }, [selectedYear]);
 
   // Sumar precios y gastos
-  const totalVentas = ventas.reduce((sum, v) => sum + (v.precio || 0), 0);
-  const totalGastos = gastos.reduce((sum, g) => sum + (g.coste || 0), 0);
+  const totalVentas = ventas.reduce((sum, v) => sum + (v.importe || 0), 0);
+  const totalGastos = gastos.reduce((sum, g) => sum + (g.importe || 0), 0);
 
   // Obtener los últimos 5 años
   const currentYear = new Date().getFullYear();
@@ -235,7 +235,7 @@ export default function Anual() {
                   <tr key={index} className="bg-white last:border-none border-b">                
                     <td className="px-6 py-2 font-medium text-gray-900 text-sm">{venta.producto}</td>
                     <td className="px-6 py-2 font-medium text-gray-900 text-sm text-center">{venta.cantidad}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.precio.toFixed(2)} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.total.toFixed(2)} €</td>
                   </tr>
                 ))}
               </tbody>
@@ -257,7 +257,7 @@ export default function Anual() {
                 {gastosAgrupados.map((gasto, index) => (
                   <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700 text-left">                
                     <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{gasto.coste.toFixed(2)} €</td>
+                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{gasto.total.toFixed(2)} €</td>
                   </tr>
                 ))}
               </tbody>

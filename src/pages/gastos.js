@@ -10,40 +10,45 @@ export default function Gastos() {
 
   const handleMostrarGastos = async () => {
     setMostrarGastos(true);
-    // Obtener los gastos de la base de datos
+
     const { data, error } = await supabase
-      .from("gastos_realizados")
-      .select("*")
+      .from("GASTOS_REALIZADOS")
+      .select("id, nombre_gasto, forma_pago, importe, fecha")
       .order("fecha", { ascending: false });
+
     if (!error) {
       setGastos(data);
+    } else {
+      console.error(error);
     }
   };
 
-  // Función para eliminar un gasto
   const borrarGasto = async (id) => {
-    if (confirm("¿Seguro que quieres borrar este gasto?")) {
-      try {
-        const { error } = await supabase.from("gastos_realizados").delete().eq("id", id);
+    if (!confirm("¿Seguro que quieres borrar este gasto?")) return;
 
-        if (error) throw error;
+    try {
+      const { error } = await supabase
+        .from("GASTOS_REALIZADOS")
+        .delete()
+        .eq("id", id);
 
-        // Actualizar los gastos eliminando el gasto borrado
-        setGastos((prevGastos) => prevGastos.filter((gasto) => gasto.id !== id));
-        alert("Gasto eliminada con éxito.");
-      } catch (error) {
-        console.error("Error al borrar el gasto:", error.message);
-        alert("Error al intentar borrar el gasto.");
-      }
+      if (error) throw error;
+
+      setGastos((prev) => prev.filter((g) => g.id !== id));
+      alert("Gasto eliminado con éxito.");
+    } catch (error) {
+      console.error(error.message);
+      alert("Error al borrar el gasto.");
     }
   };
 
   return (
     <>
       <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
-        <CrearGasto />  
+        <CrearGasto />
         <GastosPanel />
       </div>
+
       <div className="flex justify-center items-center mt-4">
         {!mostrarGastos ? (
           <button
@@ -57,32 +62,41 @@ export default function Gastos() {
             <table className="min-w-full text-sm text-left text-gray-500">
               <thead className="text-xs text-gray-700 uppercase bg-gray-50 hidden sm:table-header-group">
                 <tr>
-                  <th scope="col" className="px-4 py-3">Gasto / Coste</th>
-                  <th scope="col" className="px-4 py-3">Fecha / Método</th>
-                  <th scope="col" className="px-4 py-3">Acciones</th>
+                  <th className="px-4 py-3">Gasto / Importe</th>
+                  <th className="px-4 py-3">Fecha / Método</th>
+                  <th className="px-4 py-3">Acciones</th>
                 </tr>
               </thead>
               <tbody>
                 {gastos.map((gasto) => (
-                  <tr key={gasto.id} className="bg-white border-b block sm:table-row mb-4 sm:mb-0 rounded sm:rounded-none shadow sm:shadow-none">
+                  <tr
+                    key={gasto.id}
+                    className="bg-white border-b block sm:table-row mb-4 sm:mb-0 rounded sm:rounded-none shadow sm:shadow-none"
+                  >
                     <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
                       <div>
-                        <span className="font-bold">Gasto:</span> {gasto.gasto}
+                        <span className="font-bold">Gasto:</span>{" "}
+                        {gasto.nombre_gasto}
                       </div>
                       <div>
-                        <span className="font-bold">Coste:</span> {gasto.coste} €
+                        <span className="font-bold">Importe:</span>{" "}
+                        {gasto.importe} €
                       </div>
                     </td>
+
                     <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
                       <div>
-                        <span className="font-bold">Fecha:</span> {new Date(gasto.fecha).toLocaleDateString()}
+                        <span className="font-bold">Fecha:</span>{" "}
+                        {new Date(gasto.fecha).toLocaleDateString()}
                       </div>
                       <div>
-                        <span className="font-bold">Método:</span> {gasto.metodo_pago}
+                        <span className="font-bold">Método:</span>{" "}
+                        {gasto.forma_pago}
                       </div>
                     </td>
+
                     <td className="px-4 py-2 block sm:table-cell">
-                      <button onClick={() => borrarGasto(gasto.id)} title="Borrar">
+                      <button onClick={() => borrarGasto(gasto.id)}>
                         <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
                       </button>
                     </td>

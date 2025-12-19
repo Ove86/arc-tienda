@@ -26,16 +26,16 @@ export default function Mensual() {
 
       // Fetch ventas_realizadas
       const { data: ventasData, error: ventasError } = await supabase
-        .from("ventas_realizadas")
-        .select("producto, cantidad, precio, fecha")
+        .from("VENTAS_REALIZADAS")
+        .select("nombre_producto, cantidad, importe, fecha")
         .gte("fecha", start)
         .lte("fecha", end)
         .order("fecha", { ascending: true });
 
       // Fetch gastos_realizados
       const { data: gastosData, error: gastosError } = await supabase
-        .from("gastos_realizados")
-        .select("gasto, coste, fecha")
+        .from("GASTOS_REALIZADOS")
+        .select("nombre_gasto, importe, fecha")
         .gte("fecha", start)
         .lte("fecha", end)
         .order("fecha", { ascending: true });

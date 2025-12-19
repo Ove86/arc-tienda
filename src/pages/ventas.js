@@ -22,8 +22,8 @@ export default function Ventas() {
     const fetchVentas = async () => {
       try {
         const { data, error } = await supabase
-          .from("ventas_realizadas")
-          .select("id, producto, cantidad, metodo_pago, precio, fecha")
+          .from("VENTAS_REALIZADAS")
+          .select("id, nombre_producto, cantidad, forma_pago, importe, fecha")
           .order("fecha", { ascending: false });
 
         if (error) throw error;
@@ -101,7 +101,7 @@ export default function Ventas() {
   const borrarVenta = async (id) => {
     if (confirm("¿Seguro que quieres borrar esta venta?")) {
       try {
-        const { error } = await supabase.from("ventas_realizadas").delete().eq("id", id);
+        const { error } = await supabase.from("VENTAS_REALIZADAS").delete().eq("id", id);
 
         if (error) throw error;
 
@@ -189,10 +189,10 @@ export default function Ventas() {
                 <tbody>
                   {ventas.map((venta) => (
                     <tr key={venta.id} className="bg-white border-b">
-                      <td className="px-4 py-2 font-medium text-gray-900">{venta.producto}</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.nombre_producto}</td>
                       <td className="px-4 py-2 font-medium text-gray-900">{venta.cantidad}</td>
-                      <td className="px-4 py-2 font-medium text-gray-900">{venta.metodo_pago}</td>
-                      <td className="px-4 py-2 font-medium text-gray-900">{venta.precio} €</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.forma_pago}</td>
+                      <td className="px-4 py-2 font-medium text-gray-900">{venta.importe} €</td>
                       <td className="px-4 py-2 font-medium text-gray-900">
                         {new Date(venta.fecha).toLocaleDateString()}
                       </td>
@@ -223,7 +223,7 @@ export default function Ventas() {
                       <span className="font-semibold">Método de Pago:</span> {venta.metodo_pago}
                     </div>
                     <div className="text-sm text-gray-700 mb-2">
-                      <span className="font-semibold">Precio:</span> {venta.precio} €
+                      <span className="font-semibold">Importe:</span> {venta.precio} €
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => imprimirVenta(venta)} title="Imprimir">

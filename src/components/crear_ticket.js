@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "../lib/supabaseClient";
+import {supabase} from "../lib/supabaseClient";
 
 export default function CrearTicket() {
   const [productos, setProductos] = useState([]);
@@ -14,30 +14,29 @@ export default function CrearTicket() {
 
   useEffect(() => {
     const fetchData = async () => {
-      const { data: productosData } = await supabase
-        .from("productos")
-        .select("id, nombre");
-  
-      if (productosData) {
-        // Ordena los productos por nombre
-        productosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-        setProductos(productosData);
-      }
-  
-      const { data: metodosPagoData } = await supabase
-        .from("metodos_pago")
-        .select("id, nombre");
+      try {
+        const { data: productosData } = await supabase
+          .from("PRODUCTOS")
+          .select("nombre");
 
-        if (metodosPagoData) {
+        if (productosData) {
           // Ordena los productos por nombre
-          metodosPagoData.sort((a, b) => a.nombre.localeCompare(b.nombre));
-          setMetodosPago(metodosPagoData);
+          productosData.sort((a, b) => a.nombre.localeCompare(b.nombre));
+          setProductos(productosData);
         }
-  
-      setMetodosPago(metodosPagoData || []);
-      
+
+        const { data: metodosPagoData } = await supabase
+        .from("FORMAS_PAGO")
+        .select("tipo_pago");
+
+        setMetodosPago(metodosPagoData || []);
+      } catch (err) {
+        console.error("Error fetching data:", err);
+        setProductos([]);
+        setMetodosPago([]);
+      }
     };
-  
+
     fetchData();
   }, []);
   
@@ -60,11 +59,11 @@ export default function CrearTicket() {
     }
 
     // Inserción en la tabla ventas_realizadas
-    const { error } = await supabase.from("ventas_realizadas").insert([
+    const { error } = await supabase.from("VENTAS_REALIZADAS").insert([
       {
-        producto,
-        metodo_pago: metodoPago,
-        precio: parseFloat(costo), // Guarda la referencia del usuario
+        nombre_producto: producto,
+        forma_pago: metodoPago,
+        importe: parseFloat(costo), // Guarda la referencia del usuario
         cantidad: parseInt(cantidad, 10), // Convierte a entero
         fecha: new Date(fecha), // Guarda la fecha actual
       },
@@ -120,8 +119,8 @@ export default function CrearTicket() {
         >
           <option value="">Selecciona un método de pago</option>
           {metodosPago.map((metodo) => (
-            <option key={metodo.id} value={metodo.nombre}>
-              {metodo.nombre}
+            <option key={metodo.id} value={metodo.tipo_pago}>
+              {metodo.tipo_pago}
             </option>
           ))}
         </select>
@@ -137,7 +136,7 @@ export default function CrearTicket() {
           min="1"
         />
 
-        <label htmlFor="costo" className="text-xs text-gray-800">Coste:</label>
+        <label htmlFor="costo" className="text-xs text-gray-800">Importe:</label>
         <input
           type="number"
           name="costo"

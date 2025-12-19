@@ -11,8 +11,8 @@ export default function GastosPanel() {
       try {
         // Recuperar las 5 primeras gastos ordenadas por fecha descendente
         const { data, error } = await supabase
-          .from("gastos_realizados")
-          .select("id, gasto, metodo_pago, coste, fecha")
+          .from("GASTOS_REALIZADOS")
+          .select("id, nombre_gasto, forma_pago, importe, fecha")
           .order("fecha", { ascending: false })
           .limit(4);
 
@@ -36,7 +36,7 @@ export default function GastosPanel() {
     if (confirmar) {
             try {
         const { error } = await supabase
-          .from("gastos_realizados")
+          .from("GASTOS_REALIZADOS")
           .delete()
           .eq("id", id);
   
@@ -67,13 +67,13 @@ export default function GastosPanel() {
             >
               <div className="flex flex-col w-full text-left">
                 <p className="font-semibold text-gray-500">
-                  Producto:<span className=" text-gray-800"> {gasto.gasto}</span>
+                  Producto:<span className=" text-gray-800"> {gasto.nombre_gasto}</span>
                 </p>
                 <p className="font-semibold text-gray-500">
-                  Método de Pago:<span className="text-gray-800"> {gasto.metodo_pago}</span>
+                  Método de Pago:<span className="text-gray-800"> {gasto.forma_pago}</span>
                 </p>
                 <p className="font-semibold text-gray-500">
-                  Precio:<span className="text-gray-800"> {gasto.coste}</span> €
+                  Precio:<span className="text-gray-800"> {gasto.importe}</span> €
                 </p>
                 <p className="font-semibold text-gray-500">
                   Fecha: <span className="text-gray-800">{new Date(gasto.fecha).toLocaleDateString()}</span>
