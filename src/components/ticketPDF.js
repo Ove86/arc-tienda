@@ -18,7 +18,7 @@ export default function TicketPDF({ venta }) {
     <p>Venta ID: {venta.id}</p>
     <p>Producto: {venta.producto}</p>
     <p>Método de Pago: {venta.metodo_pago}</p>
-    <p>Precio: {venta.precio}€</p>
+    <p>Importe: {venta.importe}€</p>
     <p>Fecha: {new Date(venta.Fecha).toLocaleDateString()}</p>
   </div>
 </main>

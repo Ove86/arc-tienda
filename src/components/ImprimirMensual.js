@@ -85,19 +85,19 @@ export default function ImprimirMensual({ gastos, ventas, onClose, onCloseGastos
                   <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Producto</td>
                   <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Metodo de pago</td>
                   <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Cantidad</td>
-                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Precio</td>
+                  <th style="background-color: #f2f2f2; font-weight: 600; border: 3px solid white; padding: 6px;">Importe</td>
                 </tr>
                 <tr style="text-align: center;">
                   <td style="padding: 6px 20px;">${gastos.producto}</td>
                   <td style="padding: 6px;">${gastos.metodo_pago}</td>
                   <td style="padding: 6px;">1</td>
-                  <td style="padding: 6px;">${gastos.precio}€</td>
+                  <td style="padding: 6px;">${gastos.importe}€</td>
                 </tr>
                 <tr style="text-align: center;">
                   <td style="padding: 6px;"></td>
                   <td style="padding: 6px;"></td>
                   <td style="padding: 6px;"><strong>Total:</strong></td>
-                  <td style="padding: 6px;"><strong>${gastos.precio}€</strong></td>
+                  <td style="padding: 6px;"><strong>${gastos.importe}€</strong></td>
                 </tr>
               </table>
               
@@ -125,7 +125,7 @@ export default function ImprimirMensual({ gastos, ventas, onClose, onCloseGastos
         <div className="mb-4">
           <p><strong>Producto:</strong> {gastos.producto}</p>
           <p><strong>Método de Pago:</strong> {gastos.metodo_pago}</p>
-          <p><strong>Precio:</strong> {gastos.precio} €</p>
+          <p><strong>Importe:</strong> {gastos.importe} €</p>
           <p><strong>Fecha:</strong> {new Date(gastos.Fecha).toLocaleDateString()}</p>
         </div>
 

@@ -49,17 +49,17 @@ export default function Mensual() {
   }, []);
 
   // Sumar precios y gastos
-  const totalVentas = ventas.reduce((sum, v) => sum + (v.precio || 0), 0);
-  const totalGastos = gastos.reduce((sum, g) => sum + (g.coste || 0), 0);
+  const totalVentas = ventas.reduce((sum, v) => sum + (v.importe || 0), 0);
+  const totalGastos = gastos.reduce((sum, g) => sum + (g.importe || 0), 0);
 
   // Agrupar ventas por producto y sumar cantidades y precios
   const ventasAgrupadas = ventas.reduce((acc, venta) => {
-    const key = venta.producto;
+    const key = venta.nombre_producto;
     if (!acc[key]) {
-      acc[key] = { ...venta, cantidad: 0, precio: 0 };
+      acc[key] = { ...venta, cantidad: 0, total: 0 };
     }
     acc[key].cantidad += venta.cantidad || 0;
-    acc[key].precio += venta.precio || 0;
+    acc[key].total += venta.importe || 0;
     return acc;
   }, {});
   const ventasArray = Object.values(ventasAgrupadas);
@@ -78,16 +78,16 @@ export default function Mensual() {
                   <tr>
                     <th className="px-2 py-3">Producto</th>
                     <th className="px-2 py-3">Cantidad</th>
-                    <th className="px-2 py-3">Precio</th>
+                    <th className="px-2 py-3">Importe</th>
                     <th className="px-2 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
                   {ventasArray.map((venta, index) => (
                   <tr key={index} className="bg-white border-b text-center">                
-                    <td className="px-2 py-2 font-medium text-sm">{venta.producto}</td>
+                    <td className="px-2 py-2 font-medium text-sm">{venta.nombre_producto}</td>
                     <td className="px-2 py-2 font-medium text-sm">{venta.cantidad}</td>
-                    <td className="px-2 py-2 font-medium text-sm">{venta.precio} €</td>
+                    <td className="px-2 py-2 font-medium text-sm">{venta.total.toFixed(2)} €</td>
                     <td className="px-2 py-2 font-medium text-sm">{new Date(venta.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}
@@ -103,15 +103,15 @@ export default function Mensual() {
                 <thead className="text-xs text-gray-700 uppercase bg-gray-50 text-left">
                   <tr>
                     <th className="px-2 py-3">Gasto</th>
-                    <th className="px-2 py-3">Coste</th>
+                    <th className="px-2 py-3">Importe</th>
                     <th className="px-2 py-3">Fecha</th>
                   </tr>
                 </thead>
                 <tbody>
                   {gastos.map((gasto, index) => (
                   <tr key={index} className="bg-white border-b text-left">                
-                    <td className="px-2 py-2 font-medium text-gray-900 text-sm">{gasto.gasto}</td>
-                    <td className="px-2 py-2 font-medium text-gray-900 text-sm">{gasto.coste} €</td>
+                    <td className="px-2 py-2 font-medium text-gray-900 text-sm">{gasto.nombre_gasto}</td>
+                    <td className="px-2 py-2 font-medium text-gray-900 text-sm">{gasto.importe} €</td>
                     <td className="px-2 py-2 font-medium text-gray-900 text-sm">{new Date(gasto.fecha).toLocaleDateString()}</td>
                   </tr>
                   ))}

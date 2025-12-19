@@ -1,5 +1,5 @@
 import Layout from "@/components/Layout";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { supabase } from "@/lib/supabaseClient";
 import PrintIcon from "@/icons/print";
 import PdfIcon from "@/icons/pdf";
@@ -96,9 +96,9 @@ export default function Anual() {
     fetchData();
   }, [selectedYear]);
 
-  // Sumar precios y gastos
-  const totalVentas = ventas.reduce((sum, v) => sum + (v.importe || 0), 0);
-  const totalGastos = gastos.reduce((sum, g) => sum + (g.importe || 0), 0);
+  // Sumar precios y gastos (memoizado)
+  const totalVentas = useMemo(() => ventas.reduce((sum, v) => sum + (Number(v.importe) || 0), 0), [ventas]);
+  const totalGastos = useMemo(() => gastos.reduce((sum, g) => sum + (Number(g.importe) || 0), 0), [gastos]);
 
   // Obtener los últimos 5 años
   const currentYear = new Date().getFullYear();
@@ -125,7 +125,7 @@ export default function Anual() {
               <tr style="background-color: #f3f4f6; text-transform: uppercase;">
                 <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Producto</th>
                 <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Cantidad</th>
-                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Precio Total</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Importe Total</th>
               </tr>
             </thead>
             <tbody>
@@ -133,7 +133,7 @@ export default function Anual() {
                 <tr style="border-bottom: 1px solid #ddd;">
                   <td style="padding: 8px; border: 1px solid #ddd;">${venta.producto}</td>
                   <td style="padding: 8px; border: 1px solid #ddd;">${venta.cantidad}</td>
-                  <td style="padding: 8px; border: 1px solid #ddd;">${venta.precio.toFixed(2)} €</td>
+                  <td style="padding: 8px; border: 1px solid #ddd;">${venta.total.toFixed(2)} €</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -146,14 +146,14 @@ export default function Anual() {
             <thead>
               <tr style="background-color: #f3f4f6; text-transform: uppercase;">
                 <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Gasto</th>
-                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Coste Total</th>
+                <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Importe Total</th>
               </tr>
             </thead>
             <tbody>
               ${gastosAgrupados.map(gasto => `
                 <tr style="border-bottom: 1px solid #ddd;">
                   <td style="padding: 8px; border: 1px solid #ddd;">${gasto.gasto}</td>
-                  <td style="padding: 8px; border: 1px solid #ddd;">${gasto.coste.toFixed(2)} €</td>
+                  <td style="padding: 8px; border: 1px solid #ddd;">${gasto.total.toFixed(2)} €</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -250,7 +250,7 @@ export default function Anual() {
               <thead className="text-xs text-gray-700 uppercase bg-gray-50 text-left">
                 <tr>
                   <th className="px-6 py-3">Gasto</th>
-                  <th className="px-6 py-3 text-right">Coste Total</th>
+                  <th className="px-6 py-3 text-right">Importe Total</th>
                 </tr>
               </thead>
               <tbody>

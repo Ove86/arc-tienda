@@ -73,7 +73,7 @@ export default function GastosPanel() {
                   Método de Pago:<span className="text-gray-800"> {gasto.forma_pago}</span>
                 </p>
                 <p className="font-semibold text-gray-500">
-                  Precio:<span className="text-gray-800"> {gasto.importe}</span> €
+                  Importe:<span className="text-gray-800"> {gasto.importe}</span> €
                 </p>
                 <p className="font-semibold text-gray-500">
                   Fecha: <span className="text-gray-800">{new Date(gasto.fecha).toLocaleDateString()}</span>

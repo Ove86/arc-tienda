@@ -14,7 +14,7 @@ export default function Ventas() {
     fecha: "nueva",
     producto: "AZ",
     metodoPago: "todos",
-    precio: "todos",
+    importe: "todos",
     mes: "todos"
   });
 
@@ -66,12 +66,12 @@ export default function Ventas() {
     }
 
     // Filtro por precio
-    if (filtros.precio !== "todos") {
+    if (filtros.importe !== "todos") {
       ventasFiltradas = ventasFiltradas.filter(venta => {
-        const precio = parseFloat(venta.precio);
-        if (filtros.precio === "menor100") return precio <= 100;
-        if (filtros.precio === "menor400") return precio <= 400;
-        if (filtros.precio === "mayor400") return precio > 400;
+        const precio = parseFloat(venta.importe);
+        if (filtros.importe === "menor100") return precio <= 100;
+        if (filtros.importe === "menor400") return precio <= 400;
+        if (filtros.importe === "mayor400") return precio > 400;
         return true;
       });
     }
@@ -173,7 +173,7 @@ export default function Ventas() {
                     <th scope="col" className="px-6 py-3">Producto</th>
                     <th scope="col" className="px-6 py-3">Cantidad</th>
                     <th scope="col" className="px-6 py-3">Método de Pago</th>
-                    <th scope="col" className="px-6 py-3">Precio</th>
+                    <th scope="col" className="px-6 py-3">Importe</th>
                     <th scope="col" className="px-6 py-3">Fecha
                       <button
                         onClick={() => setFiltros(prev => ({ ...prev, fecha: prev.fecha === "nueva" ? "vieja" : "nueva" }))}
@@ -223,7 +223,7 @@ export default function Ventas() {
                       <span className="font-semibold">Método de Pago:</span> {venta.metodo_pago}
                     </div>
                     <div className="text-sm text-gray-700 mb-2">
-                      <span className="font-semibold">Importe:</span> {venta.precio} €
+                      <span className="font-semibold">Importe:</span> {venta.importe} €
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => imprimirVenta(venta)} title="Imprimir">

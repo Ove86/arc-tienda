@@ -129,7 +129,7 @@ export default function ImprimirVenta({ venta, onClose }) {
                 <th scope="col" class="th">Producto</td>
                 <th scope="col" class="th">Metodo de pago</td>
                 <th scope="col" class="th">Cantidad</td>
-                <th scope="col" class="th">Precio</td>
+                <th scope="col" class="th">Importe</td>
               </tr>
             </thead>
             <tbody>
@@ -137,13 +137,13 @@ export default function ImprimirVenta({ venta, onClose }) {
                 <td class="td">${venta.producto}</td>
                 <td class="td">${venta.metodo_pago}</td>
                 <td class="td">${venta.cantidad}</td>
-                <td class="td">${venta.precio}€</td>
+                <td class="td">${venta.importe}€</td>
               </tr>
               <tr>
                 <td class="td"></td>
                 <td class="td"></td>
                 <td class="td"><strong>Total:</strong></td>
-                <td class="td"><strong>${venta.precio}€</strong></td>
+                <td class="td"><strong>${venta.importe}€</strong></td>
               </tr>
             </tbody>
           </table>
@@ -173,7 +173,7 @@ export default function ImprimirVenta({ venta, onClose }) {
           <p><strong>Producto:</strong> {venta.producto}</p>
           <p><strong>Método de Pago:</strong> {venta.metodo_pago}</p>
           <p><strong>Cantidad:</strong> {venta.cantidad}</p>
-          <p><strong>Precio:</strong> {venta.precio} €</p>
+          <p><strong>Importe:</strong> {venta.importe} €</p>
           <p><strong>Fecha:</strong> {new Date(venta.fecha).toLocaleDateString()}</p>
         </div>
 
