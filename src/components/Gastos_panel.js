@@ -47,7 +47,7 @@ export default function GastosPanel() {
           setGastos(gastos.filter((gasto) => gasto.id !== id));
         }
       } catch (error) {
-        console.error("Error inesperado al borrar el gsato:", error.message);
+        console.error("Error inesperado al borrar el gasto:", error.message);
       }
     }else{
       return

@@ -39,7 +39,7 @@ export default function VentasPanel() {
     if (confirmar) {
             try {
         const { error } = await supabase
-          .from("ventas_realizadas")
+          .from("VENTAS_REALIZADAS")
           .delete()
           .eq("id", id);
   

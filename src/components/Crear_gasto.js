@@ -6,7 +6,7 @@ export default function CrearGasto() {
   const [metodosPago, setMetodosPago] = useState([]);
   const [formData, setFormData] = useState({
     nombre_gasto: "",
-    forma_pago: "",
+    forma_pago: "Transferencia",
     importe: "",
     fecha: new Date().toISOString().split("T")[0],
   });
@@ -23,6 +23,7 @@ export default function CrearGasto() {
       const { data: metodosPagoData } = await supabase
         .from("FORMAS_PAGO")
         .select("tipo_pago");
+        
 
       setMetodosPago(metodosPagoData || []);
     };
