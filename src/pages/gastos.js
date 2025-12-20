@@ -1,30 +1,56 @@
 import CrearGasto from "@/components/Crear_gasto";
 import GastosPanel from "@/components/Gastos_panel";
 import PapeleraIcon from "@/icons/papelera";
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabaseClient";
 
 export default function Gastos() {
   const [mostrarGastos, setMostrarGastos] = useState(false);
   const [gastos, setGastos] = useState([]);
+  const [deletingId, setDeletingId] = useState(null);
 
-  const handleMostrarGastos = async () => {
-    setMostrarGastos(true);
+  const [mensaje, setMensaje] = useState(null);
+  const [mensajeTipo, setMensajeTipo] = useState("");
 
+  const formatter = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
+
+  const cargarGastos = useCallback(async () => {
     const { data, error } = await supabase
       .from("GASTOS_REALIZADOS")
       .select("id, nombre_gasto, forma_pago, importe, fecha")
       .order("fecha", { ascending: false });
 
     if (!error) {
-      setGastos(data);
+      setGastos(data || []);
     } else {
       console.error(error);
     }
+  }, []);
+
+  useEffect(() => {
+    // cargar gastos al montar para que el panel muestre los últimos gastos
+    cargarGastos();
+  }, []);
+
+  const handleMostrarGastos = async () => {
+    setMostrarGastos(true);
+    await cargarGastos();
   };
 
-  const borrarGasto = async (id) => {
+  const handleNuevoGasto = useCallback((newGasto) => {
+    if (newGasto) {
+      setGastos((prev) => [newGasto, ...prev]);
+    } else {
+      cargarGastos();
+    }
+  }, [cargarGastos]);
+
+  const borrarGasto = useCallback(async (id) => {
     if (!confirm("¿Seguro que quieres borrar este gasto?")) return;
+
+    const previous = gastos;
+    setGastos((prev) => prev.filter((g) => g.id !== id));
+    setDeletingId(id);
 
     try {
       const { error } = await supabase
@@ -33,20 +59,32 @@ export default function Gastos() {
         .eq("id", id);
 
       if (error) throw error;
-
-      setGastos((prev) => prev.filter((g) => g.id !== id));
-      alert("Gasto eliminado con éxito.");
+      setMensaje("Gasto eliminado con éxito.");
+      setMensajeTipo("success");
+      setTimeout(() => setMensaje(null), 2000);
     } catch (error) {
       console.error(error.message);
-      alert("Error al borrar el gasto.");
+      setGastos(previous);
+      setMensaje("Error al borrar el gasto.");
+      setMensajeTipo("error");
+      setTimeout(() => setMensaje(null), 3000);
+    } finally {
+      setDeletingId(null);
     }
-  };
+  }, [gastos]);
+
 
   return (
     <>
+      {mensaje && (
+        <div className={`mx-auto mb-4 p-2 rounded ${mensajeTipo === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+          {mensaje}
+        </div>
+      )}
+
       <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
-        <CrearGasto />
-        <GastosPanel />
+        <CrearGasto onGastoCreado={handleNuevoGasto} />
+        <GastosPanel gastos={gastos} borrarGasto={borrarGasto} deletingId={deletingId} />
       </div>
 
       <div className="flex justify-center items-center mt-4">
@@ -80,7 +118,7 @@ export default function Gastos() {
                       </div>
                       <div>
                         <span className="font-bold">Importe:</span>{" "}
-                        {gasto.importe} €
+                        {formatter.format(gasto.importe)}
                       </div>
                     </td>
 
@@ -96,8 +134,12 @@ export default function Gastos() {
                     </td>
 
                     <td className="px-4 py-2 block sm:table-cell">
-                      <button onClick={() => borrarGasto(gasto.id)}>
-                        <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
+                      <button onClick={() => borrarGasto(gasto.id)} disabled={deletingId === gasto.id} className={`${deletingId === gasto.id ? 'opacity-60 cursor-not-allowed' : ''}`}>
+                        {deletingId === gasto.id ? (
+                          <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+                        ) : (
+                          <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
+                        )}
                       </button>
                     </td>
                   </tr>

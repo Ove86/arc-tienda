@@ -60,7 +60,11 @@ export default function Anual() {
   const [selectedYear, setSelectedYear] = useState(new Date().getFullYear());
   const [ventasAgrupadas, setVentasAgrupadas] = useState([]);
   const [gastosAgrupados, setGastosAgrupados] = useState([]);
+  // Estados para selección en detalle
+  const [selectedProducto, setSelectedProducto] = useState("");
+  const [selectedGastoName, setSelectedGastoName] = useState("");
 
+  const currencyFormatter = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR' });
   useEffect(() => {
     const fetchData = async () => {
       setLoading(true);
@@ -96,9 +100,24 @@ export default function Anual() {
     fetchData();
   }, [selectedYear]);
 
+  // Limpiar selecciones cuando cambia el año para evitar mostrar datos obsoletos
+  useEffect(() => {
+    setSelectedProducto("");
+    setSelectedGastoName("");
+  }, [selectedYear]);
+
   // Sumar precios y gastos (memoizado)
   const totalVentas = useMemo(() => ventas.reduce((sum, v) => sum + (Number(v.importe) || 0), 0), [ventas]);
   const totalGastos = useMemo(() => gastos.reduce((sum, g) => sum + (Number(g.importe) || 0), 0), [gastos]);
+
+  // Opciones y detalles filtrados por selección
+  const productosOptions = useMemo(() => ventasAgrupadas.map(v => v.producto), [ventasAgrupadas]);
+  const ventasPorProducto = useMemo(() => selectedProducto ? ventas.filter(v => v.nombre_producto === selectedProducto) : [], [ventas, selectedProducto]);
+  const totalPorProducto = useMemo(() => ventasPorProducto.reduce((s, v) => s + (Number(v.importe) || 0), 0), [ventasPorProducto]);
+
+  const gastosOptions = useMemo(() => gastosAgrupados.map(g => g.gasto), [gastosAgrupados]);
+  const gastosFiltrados = useMemo(() => selectedGastoName ? gastos.filter(g => g.nombre_gasto === selectedGastoName) : [], [gastos, selectedGastoName]);
+  const totalGastoSeleccionado = useMemo(() => gastosFiltrados.reduce((s, g) => s + (Number(g.importe) || 0), 0), [gastosFiltrados]);
 
   // Obtener los últimos 5 años
   const currentYear = new Date().getFullYear();
@@ -292,6 +311,94 @@ export default function Anual() {
       <div className="flex flex-col md:flex-row justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8" id="grafico-por-mes">
         <div><GraficoVentasMensuales ventas={ventas} selectedYear={selectedYear} /></div>
         <div><GraficoGastosMensuales gastos={gastos} selectedYear={selectedYear} /></div>
+      </div>
+
+      {/* Detalles por selección: Ventas y Gastos */}
+      <div className="max-w-screen-xl mx-auto my-6 grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+        <div className="p-4 border rounded shadow-sm">
+          <h3 className="text-lg font-semibold mb-2">Detalle de Ventas ({selectedYear})</h3>
+          <select value={selectedProducto} onChange={(e) => setSelectedProducto(e.target.value)} className="w-full p-2 border rounded mb-3 text-sm">
+            <option value="">Selecciona un producto</option>
+            {productosOptions.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+
+          {selectedProducto ? (
+            ventasPorProducto.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-2 text-left">Fecha</th>
+                      <th className="px-4 py-2 text-right">Importe</th>
+                      <th className="px-4 py-2 text-center">Cantidad</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ventasPorProducto.map((v, idx) => (
+                      <tr key={idx} className="border-b">
+                        <td className="px-4 py-2">{new Date(v.fecha).toLocaleDateString('es-ES')}</td>
+                        <td className="px-4 py-2 text-right">{currencyFormatter.format(Number(v.importe) || 0)}</td>
+                        <td className="px-4 py-2 text-center">{v.cantidad || '-'}</td>
+                      </tr>
+                    ))}
+                    <tr className="font-semibold">
+                      <td className="px-4 py-2">Total</td>
+                      <td className="px-4 py-2 text-right">{currencyFormatter.format(totalPorProducto)}</td>
+                      <td className="px-4 py-2 text-center">-</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No hay ventas para este producto en {selectedYear}.</p>
+            )
+          ) : (
+            <p className="text-sm text-gray-500">Selecciona un producto para ver los detalles.</p>
+          )}
+        </div>
+
+        <div className="p-4 border rounded shadow-sm">
+          <h3 className="text-lg font-semibold mb-2">Detalle de Gastos ({selectedYear})</h3>
+          <select value={selectedGastoName} onChange={(e) => setSelectedGastoName(e.target.value)} className="w-full p-2 border rounded mb-3 text-sm">
+            <option value="">Selecciona un gasto</option>
+            {gastosOptions.map((g) => (
+              <option key={g} value={g}>{g}</option>
+            ))}
+          </select>
+
+          {selectedGastoName ? (
+            gastosFiltrados.length > 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                    <tr>
+                      <th className="px-4 py-2 text-left">Fecha</th>
+                      <th className="px-4 py-2 text-right">Importe</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {gastosFiltrados.map((g, idx) => (
+                      <tr key={idx} className="border-b">
+                        <td className="px-4 py-2">{new Date(g.fecha).toLocaleDateString('es-ES')}</td>
+                        <td className="px-4 py-2 text-right">{currencyFormatter.format(Number(g.importe) || 0)}</td>
+                      </tr>
+                    ))}
+                    <tr className="font-semibold">
+                      <td className="px-4 py-2">Total</td>
+                      <td className="px-4 py-2 text-right">{currencyFormatter.format(totalGastoSeleccionado)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">No hay registros para este gasto en {selectedYear}.</p>
+            )
+          ) : (
+            <p className="text-sm text-gray-500">Selecciona un gasto para ver los detalles.</p>
+          )}
+        </div>
       </div>
   </>
   );

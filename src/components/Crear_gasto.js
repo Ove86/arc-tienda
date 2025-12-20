@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
 
-export default function CrearGasto() {
+export default function CrearGasto({ onGastoCreado }) {
   const [gastos, setGastos] = useState([]);
   const [metodosPago, setMetodosPago] = useState([]);
   const [formData, setFormData] = useState({
@@ -10,6 +10,9 @@ export default function CrearGasto() {
     importe: "",
     fecha: new Date().toISOString().split("T")[0],
   });
+  const [loading, setLoading] = useState(false);
+  const [mensaje, setMensaje] = useState(null);
+  const [mensajeTipo, setMensajeTipo] = useState("");
 
   useEffect(() => {
     const fetchData = async () => {
@@ -42,32 +45,55 @@ export default function CrearGasto() {
     const { nombre_gasto, forma_pago, importe, fecha } = formData;
 
     if (!nombre_gasto || !forma_pago || !importe) {
-      alert("Completa todos los campos");
+      setMensaje("Completa todos los campos");
+      setMensajeTipo("error");
+      setTimeout(() => setMensaje(null), 3000);
       return;
     }
 
-    const { error } = await supabase
-      .from("GASTOS_REALIZADOS")
-      .insert([
-        {
-          nombre_gasto,
-          forma_pago,
-          importe: parseFloat(importe),
-          fecha,
-        },
-      ]);
+    setLoading(true);
+    try {
+      const { data, error } = await supabase
+        .from("GASTOS_REALIZADOS")
+        .insert([
+          {
+            nombre_gasto,
+            forma_pago,
+            importe: parseFloat(importe),
+            fecha,
+          },
+        ])
+        .select();
 
-    if (error) {
-      console.error(error);
-      alert("Error al guardar el gasto");
-    } else {
-      alert("Gasto registrado correctamente");
-      setFormData({
-        nombre_gasto: "",
-        forma_pago: "",
-        importe: "",
-        fecha: new Date().toISOString().split("T")[0],
-      });
+      if (error) {
+        console.error(error);
+        setMensaje("Error al guardar el gasto");
+        setMensajeTipo("error");
+      } else {
+        const nuevo = data && data[0] ? data[0] : null;
+        setMensaje("Gasto registrado correctamente");
+        setMensajeTipo("success");
+        setFormData({
+          nombre_gasto: "",
+          forma_pago: "Transferencia",
+          importe: "",
+          fecha: new Date().toISOString().split("T")[0],
+        });
+        if (onGastoCreado) {
+          try {
+            onGastoCreado(nuevo);
+          } catch {
+            await onGastoCreado();
+          }
+        }
+      }
+    } catch (err) {
+      console.error(err);
+      setMensaje("Error al guardar el gasto");
+      setMensajeTipo("error");
+    } finally {
+      setLoading(false);
+      setTimeout(() => setMensaje(null), 2000);
     }
   };
 
@@ -124,9 +150,26 @@ export default function CrearGasto() {
           className="w-full p-2 border rounded mb-4 text-sm"
         />
 
-        <button className="bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-xs">
-          Crear Gasto
-        </button>
+        <div className="flex items-center gap-3">
+          {mensaje && (
+            <p className={`text-sm ${mensajeTipo === 'success' ? 'text-green-600' : 'text-red-600'}`}>
+              {mensaje}
+            </p>
+          )}
+          <button
+            disabled={loading}
+            className={`bg-red-500 hover:bg-red-700 text-white font-bold py-2 px-4 rounded text-xs ${loading ? 'opacity-60 cursor-not-allowed' : ''}`}
+          >
+            {loading ? (
+              <span className="inline-flex items-center gap-2">
+                <div className="w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                Guardando...
+              </span>
+            ) : (
+              'Crear Gasto'
+            )}
+          </button>
+        </div>
       </form>
     </div>
   );
