@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import PrintIcon from "@/icons/print";
 import UpDownArrowIcon from "@/icons/flechas";
 import PapeleraIcon from "@/icons/papelera";
+import EditIcon from "@/icons/edit";
 import ImprimirVenta from "@/components/ImprimirVenta";
 
 export default function Ventas() {
@@ -15,7 +16,7 @@ export default function Ventas() {
     producto: "AZ",
     metodoPago: "todos",
     importe: "todos",
-    mes: "todos"
+    mes: (new Date().getMonth()).toString()
   });
 
   useEffect(() => {
@@ -55,12 +56,13 @@ export default function Ventas() {
       });
     }
 
-    // Filtro por método de pago
+    // Filtro por método de pago (usar forma_pago)
     if (filtros.metodoPago !== "todos") {
       ventasFiltradas = ventasFiltradas.filter(venta => {
-        if (filtros.metodoPago === "tarjeta") return venta.metodo_pago === "Tarjeta";
-        if (filtros.metodoPago === "efectivo") return venta.metodo_pago === "Efectivo";
-        if (filtros.metodoPago === "transferencia") return venta.metodo_pago === "Transferencia";
+        const metodo = (venta.forma_pago || '').toLowerCase();
+        if (filtros.metodoPago === "tarjeta") return metodo === "tarjeta";
+        if (filtros.metodoPago === "efectivo") return metodo === "efectivo";
+        if (filtros.metodoPago === "transferencia") return metodo === "transferencia";
         return true;
       });
     }
@@ -85,11 +87,11 @@ export default function Ventas() {
         return new Date(b.fecha) - new Date(a.fecha);
       }
 
-      // Orden por producto
+      // Orden por producto (usar nombre_producto)
       if (filtros.producto === "AZ") {
-        return a.producto.localeCompare(b.producto);
+        return (a.nombre_producto || '').localeCompare(b.nombre_producto || '');
       } else if (filtros.producto === "ZA") {
-        return b.producto.localeCompare(a.producto);
+        return (b.nombre_producto || '').localeCompare(a.nombre_producto || '');
       }
 
       return 0;
@@ -118,19 +120,44 @@ export default function Ventas() {
     setVentaImprimir(venta);
   };
 
-  const cerrarImpresion = () => {
+  const cerrarImresion = () => {
     setVentaImprimir(null);
   };
 
+  // Edición de ventas
+  const [editingVenta, setEditingVenta] = useState(null);
+  const editarVenta = (venta) => {
+    setEditingVenta({ ...venta });
+  };
+
+  const cerrarEdicion = () => setEditingVenta(null);
+
+  const actualizarVenta = async () => {
+    if (!editingVenta) return;
+    try {
+      const { id, nombre_producto, cantidad, forma_pago, importe, fecha } = editingVenta;
+      const { error } = await supabase
+        .from('VENTAS_REALIZADAS')
+        .update({ nombre_producto, cantidad: Number(cantidad) || 0, forma_pago, importe: Number(importe) || 0, fecha })
+        .eq('id', id);
+      if (error) throw error;
+      // actualizar local state
+      setVentasOriginales(prev => prev.map(v => v.id === id ? { ...v, nombre_producto, cantidad: Number(cantidad) || 0, forma_pago, importe: Number(importe) || 0, fecha } : v));
+      setVentas(prev => prev.map(v => v.id === id ? { ...v, nombre_producto, cantidad: Number(cantidad) || 0, forma_pago, importe: Number(importe) || 0, fecha } : v));
+      setEditingVenta(null);
+      alert('Venta actualizada');
+    } catch (err) {
+      console.error('Error al actualizar la venta:', err.message);
+      alert('Error al actualizar la venta');
+    }
+  };
 
   if (loading) {
     return <p className="text-gray-600 p-6 text-center">Cargando ventas...</p>;
   }
 
-  // Obtener meses disponibles para el filtro
-  const mesesDisponibles = [...new Set(ventasOriginales.map(venta => 
-    new Date(venta.fecha).getMonth()
-  ))].sort();
+  // Mostrar todos los meses para separar por mes del año
+  const mesesDisponibles = Array.from({ length: 12 }, (_, i) => i);
 
   const nombresMeses = [
     "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
@@ -197,6 +224,9 @@ export default function Ventas() {
                         {new Date(venta.fecha).toLocaleDateString()}
                       </td>
                       <td className="px-6 py-4 flex justify-start gap-2">
+                        <button onClick={() => editarVenta(venta)} title="Editar">
+                          <EditIcon className="fill-white stroke-red-500 hover:stroke-black size-6" />
+                        </button>
                         <button onClick={() => imprimirVenta(venta)} title="Imprimir">
                           <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                         </button>
@@ -213,7 +243,7 @@ export default function Ventas() {
                 {ventas.map((venta) => (
                   <div key={venta.id} className="bg-white rounded shadow p-4 border">
                     <div className="flex justify-between items-center mb-2">
-                      <span className="font-bold text-gray-900">{venta.producto}</span>
+                      <span className="font-bold text-gray-900">{venta.nombre_producto}</span>
                       <span className="text-xs text-gray-500">{new Date(venta.fecha).toLocaleDateString()}</span>
                     </div>
                     <div className="text-sm text-gray-700 mb-1">
@@ -226,6 +256,9 @@ export default function Ventas() {
                       <span className="font-semibold">Importe:</span> {venta.importe} €
                     </div>
                     <div className="flex gap-2">
+                      <button onClick={() => editarVenta(venta)} title="Editar">
+                        <EditIcon className="stroke-red-500 hover:stroke-black size-6" />
+                      </button>
                       <button onClick={() => imprimirVenta(venta)} title="Imprimir">
                         <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
                       </button>
@@ -245,6 +278,33 @@ export default function Ventas() {
         </div>
 
       </div>
+      {editingVenta && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+          <div className="bg-white rounded-lg w-full max-w-md p-6">
+            <h3 className="text-lg font-semibold mb-4">Editar venta</h3>
+            <label className="block mb-2 text-sm">Producto</label>
+            <input value={editingVenta.nombre_producto} onChange={(e)=>setEditingVenta(prev=>({...prev,nombre_producto:e.target.value}))} className="w-full border px-3 py-2 rounded mb-3" />
+            <label className="block mb-2 text-sm">Cantidad</label>
+            <input type="number" value={editingVenta.cantidad} onChange={(e)=>setEditingVenta(prev=>({...prev,cantidad:Number(e.target.value)}))} className="w-full border px-3 py-2 rounded mb-3" />
+            <label className="block mb-2 text-sm">Método de pago</label>
+            <input value={editingVenta.forma_pago} onChange={(e)=>setEditingVenta(prev=>({...prev,forma_pago:e.target.value}))} className="w-full border px-3 py-2 rounded mb-3" />
+            <label className="block mb-2 text-sm">Importe</label>
+            <input type="number" step="0.01" value={editingVenta.importe} onChange={(e)=>setEditingVenta(prev=>({...prev,importe:Number(e.target.value)}))} className="w-full border px-3 py-2 rounded mb-3" />
+            <label className="block mb-2 text-sm">Fecha</label>
+            <input
+              type="date"
+              value={editingVenta && editingVenta.fecha ? new Date(editingVenta.fecha).toISOString().slice(0,10) : ''}
+              onChange={(e) => setEditingVenta(prev => ({ ...prev, fecha: new Date(e.target.value + 'T00:00:00').toISOString() }))}
+              className="w-full border px-3 py-2 rounded mb-3"
+            />
+            <div className="flex justify-end gap-2 mt-4">
+              <button onClick={cerrarEdicion} className="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+              <button onClick={actualizarVenta} className="px-4 py-2 bg-red-500 text-white rounded">Guardar</button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {ventaImprimir && (
         <ImprimirVenta 
           venta={ventaImprimir} 

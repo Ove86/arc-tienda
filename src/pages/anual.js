@@ -225,7 +225,7 @@ export default function Anual() {
   return (
     <>
       {/* Selector de años */}
-      <div className="flex justify-center gap-4 my-6 max-md:w-80 mx-auto">
+      <div className="flex flex-wrap justify-center gap-3 my-6 w-full max-w-md mx-auto px-4">
         {lastFiveYears.map(year => (
           <button
             key={year}
@@ -237,55 +237,59 @@ export default function Anual() {
         ))}
       </div>
 
-      <div className="flex justify-around max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row max-md:gap-6 items-center lg:items-start">
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] max-h-[400px] overflow-y-auto scroll-auto">
-          <h2 className="text-xl font-semibold mb-6 text-red-500">Ventas {selectedYear}</h2>
+      <div className="flex justify-center max-w-screen-xl w-full mx-auto my-6 flex-col lg:flex-row gap-6 items-center lg:items-start px-4">
+        <div className="p-4 md:p-6 border border-gray-500 rounded-lg shadow-lg w-full md:w-[500px] max-h-64 md:max-h-[400px] overflow-y-auto">
+          <h2 className="text-lg md:text-xl font-semibold mb-6 text-red-500">Ventas {selectedYear}</h2>
           <div className="flex flex-col text-left">
-            <table className="w-full border-collapse">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50">
-                <tr>
-                  <th className="px-6 py-3">Producto</th>
-                  <th className="px-6 py-3">Cantidad</th>
-                  <th className="px-6 py-3 text-right">Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ventasAgrupadas.map((venta, index) => (
-                  <tr key={index} className="bg-white last:border-none border-b">                
-                    <td className="px-6 py-2 font-medium text-gray-900 text-sm">{venta.producto}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-center">{venta.cantidad}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.total.toFixed(2)} €</td>
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse text-sm md:text-base">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                  <tr>
+                    <th className="px-4 md:px-6 py-3">Producto</th>
+                    <th className="px-4 md:px-6 py-3">Cantidad</th>
+                    <th className="px-4 md:px-6 py-3 text-right">Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>              
+                </thead>
+                <tbody>
+                  {ventasAgrupadas.map((venta, index) => (
+                    <tr key={index} className="bg-white last:border-none border-b">                
+                      <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm">{venta.producto}</td>
+                      <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm text-center">{venta.cantidad}</td>
+                      <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.total.toFixed(2)} €</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
         
-        <div className="p-6 border border-gray-500 rounded-lg shadow-lg w-[370px] md:w-[500px] max-h-[400px] overflow-y-auto scroll-auto">
-          <h2 className="text-xl font-semibold mb-6 text-red-500">Gastos {selectedYear}</h2>
+        <div className="p-4 md:p-6 border border-gray-500 rounded-lg shadow-lg w-full md:w-[500px] max-h-64 md:max-h-[400px] overflow-y-auto">
+          <h2 className="text-lg md:text-xl font-semibold mb-6 text-red-500">Gastos {selectedYear}</h2>
           <div className="flex flex-col">
-            <table className="w-full border-collapse">
-              <thead className="text-xs text-gray-700 uppercase bg-gray-50 text-left">
-                <tr>
-                  <th className="px-6 py-3">Gasto</th>
-                  <th className="px-6 py-3 text-right">Importe Total</th>
-                </tr>
-              </thead>
-              <tbody>
-                {gastosAgrupados.map((gasto, index) => (
-                  <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700 text-left">                
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
-                    <td className="px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{gasto.total.toFixed(2)} €</td>
+            <div className="overflow-x-auto">
+              <table className="min-w-full border-collapse text-sm md:text-base text-left">
+                <thead className="text-xs text-gray-700 uppercase bg-gray-50">
+                  <tr>
+                    <th className="px-4 md:px-6 py-3">Gasto</th>
+                    <th className="px-4 md:px-6 py-3 text-right">Importe Total</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>              
+                </thead>
+                <tbody>
+                  {gastosAgrupados.map((gasto, index) => (
+                    <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700">                
+                      <td className="px-4 md:px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
+                      <td className="px-4 md:px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{gasto.total.toFixed(2)} €</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>              
           </div>
         </div>
       </div>
 
-      <div className="flex max-w-xl justify-between items-center mt-10 mx-auto flex-col lg:flex-row"> 
+      <div className="flex flex-col md:flex-row max-w-xl justify-between items-center mt-10 mx-auto gap-4 px-4"> 
         <div className="mb-8 lg:0">
           <h2 className="max-md:text-center text-2xl font-bold text-red-500">Resumen Anual {selectedYear}</h2>
           <p className="max-md:text-center text-xs mb-6">
@@ -301,22 +305,22 @@ export default function Anual() {
             )}
           </p>
         </div>
-        <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors lg:ml-8" onClick={handlePrint}>
+        <button className="bg-red-500 text-white p-3 md:p-4 rounded-full hover:bg-red-700 mb-6 md:mb-10 mt-4 transition-colors lg:ml-8" onClick={handlePrint}>
           <PrintIcon className="size-10 fill-transparent stroke-2 stroke-white cursor-pointer"/>
         </button>
-        <button className="bg-red-500 text-white p-4 rounded-full hover:bg-red-700 mb-10 mt-4 transition-colors">
+        <button className="bg-red-500 text-white p-3 md:p-4 rounded-full hover:bg-red-700 mb-6 md:mb-10 mt-4 transition-colors">
           <PdfIcon className="size-10 fill-white cursor-pointer"/>
         </button>
       </div>
-      <div className="flex flex-col md:flex-row justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8" id="grafico-por-mes">
+      <div className="flex flex-col md:flex-row justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8 px-4" id="grafico-por-mes">
         <div><GraficoVentasMensuales ventas={ventas} selectedYear={selectedYear} /></div>
         <div><GraficoGastosMensuales gastos={gastos} selectedYear={selectedYear} /></div>
       </div>
 
       {/* Detalles por selección: Ventas y Gastos */}
-      <div className="max-w-screen-xl mx-auto my-6 grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
+      <div className="w-full md:max-w-screen-xl mx-auto my-6 grid grid-cols-1 md:grid-cols-2 gap-6 px-4">
         <div className="p-4 border rounded shadow-sm">
-          <h3 className="text-lg font-semibold mb-2">Detalle de Ventas ({selectedYear})</h3>
+          <h3 className="text-base md:text-lg font-semibold mb-2">Detalle de Ventas ({selectedYear})</h3>
           <select value={selectedProducto} onChange={(e) => setSelectedProducto(e.target.value)} className="w-full p-2 border rounded mb-3 text-sm">
             <option value="">Selecciona un producto</option>
             {productosOptions.map((p) => (
@@ -360,7 +364,7 @@ export default function Anual() {
         </div>
 
         <div className="p-4 border rounded shadow-sm">
-          <h3 className="text-lg font-semibold mb-2">Detalle de Gastos ({selectedYear})</h3>
+          <h3 className="text-base md:text-lg font-semibold mb-2">Detalle de Gastos ({selectedYear})</h3>
           <select value={selectedGastoName} onChange={(e) => setSelectedGastoName(e.target.value)} className="w-full p-2 border rounded mb-3 text-sm">
             <option value="">Selecciona un gasto</option>
             {gastosOptions.map((g) => (

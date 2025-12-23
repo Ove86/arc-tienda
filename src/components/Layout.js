@@ -9,7 +9,7 @@ const Layout = ({ children, title }) => {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
       </Head>
       <Header />
-      <main>{children}</main>
+      <main >{children}</main>
     </>
   );
 };
