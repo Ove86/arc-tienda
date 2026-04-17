@@ -1,6 +1,7 @@
 import CrearGasto from "@/components/Crear_gasto";
 import GastosPanel from "@/components/Gastos_panel";
 import PapeleraIcon from "@/icons/papelera";
+import EditarIcon from "@/icons/edit"; // Crear este icono
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabaseClient";
 
@@ -8,6 +9,13 @@ export default function Gastos() {
   const [mostrarGastos, setMostrarGastos] = useState(false);
   const [gastos, setGastos] = useState([]);
   const [deletingId, setDeletingId] = useState(null);
+  const [editandoGasto, setEditandoGasto] = useState(null);
+  const [formEdit, setFormEdit] = useState({
+    nombre_gasto: "",
+    importe: "",
+    forma_pago: "",
+    fecha: "",
+  });
 
   const [mensaje, setMensaje] = useState(null);
   const [mensajeTipo, setMensajeTipo] = useState("");
@@ -28,7 +36,6 @@ export default function Gastos() {
   }, []);
 
   useEffect(() => {
-    // cargar gastos al montar para que el panel muestre los últimos gastos
     cargarGastos();
   }, []);
 
@@ -73,11 +80,65 @@ export default function Gastos() {
     }
   }, [gastos]);
 
+  const abrirEditor = (gasto) => {
+    setEditandoGasto(gasto.id);
+    setFormEdit({
+      nombre_gasto: gasto.nombre_gasto,
+      importe: gasto.importe,
+      forma_pago: gasto.forma_pago,
+      fecha: gasto.fecha.split('T')[0],
+    });
+  };
+
+  const cerrarEditor = () => {
+    setEditandoGasto(null);
+    setFormEdit({
+      nombre_gasto: "",
+      importe: "",
+      forma_pago: "",
+      fecha: "",
+    });
+  };
+
+  const handleEditChange = (e) => {
+    setFormEdit({
+      ...formEdit,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const guardarEdicion = async (id) => {
+    try {
+      const { error } = await supabase
+        .from("GASTOS_REALIZADOS")
+        .update({
+          nombre_gasto: formEdit.nombre_gasto,
+          importe: parseFloat(formEdit.importe),
+          forma_pago: formEdit.forma_pago,
+          fecha: formEdit.fecha,
+        })
+        .eq("id", id);
+
+      if (error) throw error;
+
+      setMensaje("Gasto actualizado con éxito.");
+      setMensajeTipo("success");
+      setTimeout(() => setMensaje(null), 2000);
+      
+      await cargarGastos();
+      cerrarEditor();
+    } catch (error) {
+      console.error(error.message);
+      setMensaje("Error al actualizar el gasto.");
+      setMensajeTipo("error");
+      setTimeout(() => setMensaje(null), 3000);
+    }
+  };
 
   return (
     <>
       {mensaje && (
-        <div className={`mx-auto mb-4 p-2 rounded ${mensajeTipo === 'success' ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
+        <div className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg transition-all duration-300 ${mensajeTipo === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
           {mensaje}
         </div>
       )}
@@ -90,13 +151,22 @@ export default function Gastos() {
       <div className="flex justify-center items-center mt-4">
         {!mostrarGastos ? (
           <button
-            className="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-700 mb-10 mt-4"
+            className="bg-gradient-to-r from-red-500 to-red-600 text-white px-6 py-2.5 rounded-lg hover:from-red-600 hover:to-red-700 transition-all duration-200 shadow-md hover:shadow-lg mb-10 mt-4 font-medium"
             onClick={handleMostrarGastos}
           >
             Mostrar todos los gastos
           </button>
         ) : (
           <div className="w-full lg:max-w-4xl p-2 sm:p-6 flex flex-col items-start mb-8 overflow-x-auto">
+            <div className="w-full mb-4 flex justify-between items-center">
+              <h2 className="text-2xl font-bold text-gray-800">Listado completo de gastos</h2>
+              <button
+                onClick={() => setMostrarGastos(false)}
+                className="text-gray-500 hover:text-gray-700 text-sm"
+              >
+                Ocultar
+              </button>
+            </div>
             <table className="min-w-full text-sm text-left text-gray-500">
               <thead className="text-xs text-gray-700 uppercase bg-gray-50 hidden sm:table-header-group">
                 <tr>
@@ -109,43 +179,130 @@ export default function Gastos() {
                 {gastos.map((gasto) => (
                   <tr
                     key={gasto.id}
-                    className="bg-white border-b block sm:table-row mb-4 sm:mb-0 rounded sm:rounded-none shadow sm:shadow-none"
+                    className="bg-white border-b block sm:table-row mb-4 sm:mb-0 rounded sm:rounded-none shadow sm:shadow-none hover:bg-gray-50 transition-colors"
                   >
-                    <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
-                      <div>
-                        <span className="font-bold">Gasto:</span>{" "}
-                        {gasto.nombre_gasto}
-                      </div>
-                      <div>
-                        <span className="font-bold">Importe:</span>{" "}
-                        {formatter.format(gasto.importe)}
-                      </div>
-                    </td>
+                    {editandoGasto === gasto.id ? (
+                      <>
+                        <td colSpan="2" className="px-4 py-4">
+                          <div className="space-y-3">
+                            <input
+                              type="text"
+                              name="nombre_gasto"
+                              value={formEdit.nombre_gasto}
+                              onChange={handleEditChange}
+                              placeholder="Nombre del gasto"
+                              className="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            />
+                            <input
+                              type="number"
+                              name="importe"
+                              value={formEdit.importe}
+                              onChange={handleEditChange}
+                              placeholder="Importe"
+                              step="0.01"
+                              className="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            />
+                            <select
+                              name="forma_pago"
+                              value={formEdit.forma_pago}
+                              onChange={handleEditChange}
+                              className="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            >
+                              <option value="">Seleccionar método</option>
+                              <option value="Efectivo">Efectivo</option>
+                              <option value="Tarjeta">Tarjeta</option>
+                              <option value="Transferencia">Transferencia</option>
+                            </select>
+                            <input
+                              type="date"
+                              name="fecha"
+                              value={formEdit.fecha}
+                              onChange={handleEditChange}
+                              className="w-full p-2 border rounded focus:ring-2 focus:ring-red-500 focus:border-red-500"
+                            />
+                          </div>
+                        </td>
+                        <td className="px-4 py-4">
+                          <div className="flex gap-2">
+                            <button
+                              onClick={() => guardarEdicion(gasto.id)}
+                              className="bg-green-500 text-white px-3 py-1 rounded hover:bg-green-600 transition-colors text-sm"
+                            >
+                              Guardar
+                            </button>
+                            <button
+                              onClick={cerrarEditor}
+                              className="bg-gray-500 text-white px-3 py-1 rounded hover:bg-gray-600 transition-colors text-sm"
+                            >
+                              Cancelar
+                            </button>
+                          </div>
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="px-4 py-3 font-medium text-gray-900 block sm:table-cell">
+                          <div className="space-y-1">
+                            <div>
+                              <span className="font-semibold text-gray-600">Gasto:</span>{" "}
+                              <span className="text-gray-900">{gasto.nombre_gasto}</span>
+                            </div>
+                            <div>
+                              <span className="font-semibold text-gray-600">Importe:</span>{" "}
+                              <span className="text-red-600 font-bold">{formatter.format(gasto.importe)}</span>
+                            </div>
+                          </div>
+                        </td>
 
-                    <td className="px-4 py-2 font-medium text-gray-900 block sm:table-cell">
-                      <div>
-                        <span className="font-bold">Fecha:</span>{" "}
-                        {new Date(gasto.fecha).toLocaleDateString()}
-                      </div>
-                      <div>
-                        <span className="font-bold">Método:</span>{" "}
-                        {gasto.forma_pago}
-                      </div>
-                    </td>
+                        <td className="px-4 py-3 font-medium text-gray-900 block sm:table-cell">
+                          <div className="space-y-1">
+                            <div>
+                              <span className="font-semibold text-gray-600">Fecha:</span>{" "}
+                              <span className="text-gray-700">{new Date(gasto.fecha).toLocaleDateString()}</span>
+                            </div>
+                            <div>
+                              <span className="font-semibold text-gray-600">Método:</span>{" "}
+                              <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800">
+                                {gasto.forma_pago}
+                              </span>
+                            </div>
+                          </div>
+                        </td>
 
-                    <td className="px-4 py-2 block sm:table-cell">
-                      <button onClick={() => borrarGasto(gasto.id)} disabled={deletingId === gasto.id} className={`${deletingId === gasto.id ? 'opacity-60 cursor-not-allowed' : ''}`}>
-                        {deletingId === gasto.id ? (
-                          <div className="w-4 h-4 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-                        ) : (
-                          <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />
-                        )}
-                      </button>
-                    </td>
+                        <td className="px-4 py-3 block sm:table-cell">
+                          <div className="flex gap-2 items-center">
+                            <button
+                              onClick={() => abrirEditor(gasto)}
+                              className="text-blue-500 hover:text-blue-700 transition-colors"
+                              title="Editar gasto"
+                            >
+                              <EditarIcon className="w-5 h-5" />
+                            </button>
+                            <button 
+                              onClick={() => borrarGasto(gasto.id)} 
+                              disabled={deletingId === gasto.id} 
+                              className={`${deletingId === gasto.id ? 'opacity-60 cursor-not-allowed' : 'text-red-500 hover:text-red-700'} transition-colors`}
+                              title="Eliminar gasto"
+                            >
+                              {deletingId === gasto.id ? (
+                                <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
+                              ) : (
+                                <PapeleraIcon className="w-5 h-5" />
+                              )}
+                            </button>
+                          </div>
+                        </td>
+                      </>
+                    )}
                   </tr>
                 ))}
               </tbody>
             </table>
+            {gastos.length === 0 && (
+              <div className="text-center py-8 text-gray-500 w-full">
+                No hay gastos registrados
+              </div>
+            )}
           </div>
         )}
       </div>

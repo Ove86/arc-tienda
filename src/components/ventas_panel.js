@@ -96,7 +96,7 @@ export default function VentasPanel() {
               </div>
               <div className="flex gap-4">
                 <button title="Imprimir" onClick={() => imprimirVenta(venta)}>
-                  <PrintIcon className="stroke-red-500 stroke-2 hover:stroke-black fill-white size-6" />
+                  <PrintIcon className="stroke-red-500 hover:stroke-black fill-white size-6" />
                 </button>
                 <button onClick={() => borrarVenta(venta.id)} title="Borrar">
                   <PapeleraIcon className="stroke-red-500 hover:stroke-black size-6" />

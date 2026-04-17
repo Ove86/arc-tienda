@@ -98,8 +98,14 @@ export default function CrearGasto({ onGastoCreado }) {
   };
 
   return (
-    <div className="p-6 lg:w-96 border border-gray-300 rounded-lg shadow-md">
-      <h1 className="text-xl font-semibold text-center mb-2">Crear Gasto</h1>
+    <div className="p-6 lg:w-96 border border-gray-200 rounded-xl shadow-lg bg-white hover:shadow-xl transition-shadow duration-300">
+      <div className="flex items-center gap-3 mb-4 justify-center">
+        <div className="w-8 h-0.5 bg-gradient-to-r from-transparent to-red-500"></div>
+        <h1 className="text-xl font-bold bg-gradient-to-r from-gray-700 to-gray-900 bg-clip-text text-transparent">
+            Crear Gasto
+        </h1>
+        <div className="w-8 h-0.5 bg-gradient-to-l from-transparent to-red-500"></div>
+      </div>
 
       <form onSubmit={handleSubmit}>
         <label className="text-xs">Gasto:</label>
