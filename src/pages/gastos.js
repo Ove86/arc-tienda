@@ -1,7 +1,5 @@
 import CrearGasto from "@/components/Crear_gasto";
 import GastosPanel from "@/components/Gastos_panel";
-import PapeleraIcon from "@/icons/papelera";
-import EditarIcon from "@/icons/edit"; // Crear este icono
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabaseClient";
 
@@ -37,7 +35,7 @@ export default function Gastos() {
 
   useEffect(() => {
     cargarGastos();
-  }, []);
+  }, [cargarGastos]);
 
   const handleMostrarGastos = async () => {
     setMostrarGastos(true);
@@ -50,6 +48,13 @@ export default function Gastos() {
     } else {
       cargarGastos();
     }
+  }, [cargarGastos]);
+
+  const handleGastoEditado = useCallback(() => {
+    cargarGastos();
+    setMensaje("Lista de gastos actualizada");
+    setMensajeTipo("success");
+    setTimeout(() => setMensaje(null), 2000);
   }, [cargarGastos]);
 
   const borrarGasto = useCallback(async (id) => {
@@ -124,7 +129,7 @@ export default function Gastos() {
       setMensaje("Gasto actualizado con éxito.");
       setMensajeTipo("success");
       setTimeout(() => setMensaje(null), 2000);
-      
+
       await cargarGastos();
       cerrarEditor();
     } catch (error) {
@@ -138,14 +143,20 @@ export default function Gastos() {
   return (
     <>
       {mensaje && (
-        <div className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg transition-all duration-300 ${mensajeTipo === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'}`}>
+        <div className={`fixed top-4 right-4 z-50 px-4 py-2 rounded-lg shadow-lg transition-all duration-300 ${mensajeTipo === 'success' ? 'bg-green-500 text-white' : 'bg-red-500 text-white'
+          }`}>
           {mensaje}
         </div>
       )}
 
       <div className="flex flex-col lg:flex-row justify-center items-start gap-12 px-6 lg:mt-8 mb-6">
         <CrearGasto onGastoCreado={handleNuevoGasto} />
-        <GastosPanel gastos={gastos} borrarGasto={borrarGasto} deletingId={deletingId} />
+        <GastosPanel
+          gastos={gastos}
+          borrarGasto={borrarGasto}
+          deletingId={deletingId}
+          onGastoEditado={handleGastoEditado}
+        />
       </div>
 
       <div className="flex justify-center items-center mt-4">
@@ -276,18 +287,26 @@ export default function Gastos() {
                               className="text-blue-500 hover:text-blue-700 transition-colors"
                               title="Editar gasto"
                             >
-                              <EditarIcon className="w-5 h-5" />
+                              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                  d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"
+                                />
+                              </svg>
                             </button>
-                            <button 
-                              onClick={() => borrarGasto(gasto.id)} 
-                              disabled={deletingId === gasto.id} 
+                            <button
+                              onClick={() => borrarGasto(gasto.id)}
+                              disabled={deletingId === gasto.id}
                               className={`${deletingId === gasto.id ? 'opacity-60 cursor-not-allowed' : 'text-red-500 hover:text-red-700'} transition-colors`}
                               title="Eliminar gasto"
                             >
                               {deletingId === gasto.id ? (
                                 <div className="w-5 h-5 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
                               ) : (
-                                <PapeleraIcon className="w-5 h-5" />
+                                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                                    d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+                                  />
+                                </svg>
                               )}
                             </button>
                           </div>
