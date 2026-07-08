@@ -15,9 +15,13 @@ export default function CrearTicket() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const { data: productosData } = await supabase
+        const { data: productosData, error: productosError } = await supabase
           .from("PRODUCTOS")
           .select("nombre");
+
+        if (productosError) {
+          console.error('Error fetching productos:', productosError);
+        }
 
         if (productosData) {
           // Ordena los productos por nombre
@@ -25,9 +29,13 @@ export default function CrearTicket() {
           setProductos(productosData);
         }
 
-        const { data: metodosPagoData } = await supabase
+        const { data: metodosPagoData, error: metodosError } = await supabase
         .from("FORMAS_PAGO")
         .select("tipo_pago");
+
+        if (metodosError) {
+          console.error('Error fetching metodosPago:', metodosError);
+        }
 
         setMetodosPago(metodosPagoData || []);
       } catch (err) {
@@ -93,7 +101,7 @@ export default function CrearTicket() {
         >
           <option value="">Selecciona un producto</option>
           {productos.map((producto) => (
-            <option key={producto.id} value={producto.nombre}>
+            <option key={producto.nombre} value={producto.nombre}>
               {producto.nombre}
             </option>
           ))}
@@ -119,7 +127,7 @@ export default function CrearTicket() {
         >
           <option value="">Selecciona un método de pago</option>
           {metodosPago.map((metodo) => (
-            <option key={metodo.id} value={metodo.tipo_pago}>
+            <option key={metodo.tipo_pago} value={metodo.tipo_pago}>
               {metodo.tipo_pago}
             </option>
           ))}

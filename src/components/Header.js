@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/router'
 import {supabase} from '../lib/supabaseClient';
-import Image from "next/image";
+import Logo from '../icons/logo';
 
 export default function Header() {
   const router = useRouter()
@@ -70,7 +70,7 @@ export default function Header() {
     <nav className="bg-white border-gray-200">
       <div className="w-full flex flex-wrap items-center justify-between p-8">
         <a href="/mainPanel" className="flex items-center space-x-3 rtl:space-x-reverse">
-            <Image src="/logo.svg" alt="Logo ARC" width={100} height={100} className="h-8" />
+            <Logo className="h-8 w-auto fill-red-500 hover:fill-black transition-colors" />
         </a>
         <button data-collapse-toggle="navbar-default" type="button" className="inline-flex items-center p-2 w-10 h-10 justify-center text-sm text-gray-500 rounded-lg md:hidden hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-200 " aria-controls="navbar-default" aria-expanded="false" id="navbar" onClick={toggleMenu}>
             <svg className="w-5 h-5" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 17 14">
