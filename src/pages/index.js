@@ -1,4 +1,4 @@
-import Layout from "@/components/Layout";
+import Layout from "../components/Layout";
 import { useState, useEffect } from 'react';
 import { supabase } from '../lib/supabaseClient'; // Importa el cliente de Supabase
 import { useRouter } from 'next/router';
@@ -12,19 +12,30 @@ export default function Home() {
 
   // Función para manejar el inicio de sesión
   const handleLogin = async (e) => {
-    e.preventDefault(); // Evita el comportamiento predeterminado del formulario
+    e.preventDefault();
 
     try {
-      const { data: session, error } = await supabase.auth.signInWithPassword({
+      const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
       });
 
-      if (error) throw error;
-      setUser(session.user); // Guarda al usuario en el estado
-      router.push('/mainPanel');
-    } catch (error) {
-      setError('Error al iniciar sesión, inténtelo nuevamente'); // Muestra el mensaje de error si ocurre alguno
+      if (error) {
+        setError(error.message || 'Error al iniciar sesión');
+        setPassword('');
+        return;
+      }
+
+      // data puede contener { user, session }
+      const userFromData = data?.user ?? data?.session?.user ?? null;
+      if (userFromData) {
+        setUser(userFromData);
+        router.push('/mainPanel');
+      } else {
+        setError('Inicio de sesión fallido: respuesta inesperada');
+      }
+    } catch (err) {
+      setError(err?.message ?? 'Error al iniciar sesión');
       setPassword('');
     }
   };

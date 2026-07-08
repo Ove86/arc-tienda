@@ -1,6 +1,6 @@
 import { useEffect, useState, memo } from "react";
 import { supabase } from "../lib/supabaseClient";
-import PapeleraIcon from "@/icons/papelera";
+import PapeleraIcon from "../icons/papelera";
 
 function GastosPanel({ gastos: gastosProp, borrarGasto, deletingId, onGastoEditado }) {
   const [localGastos, setLocalGastos] = useState([]);

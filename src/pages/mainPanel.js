@@ -1,5 +1,5 @@
-import CrearTicket from "@/components/crear_ticket";
-import VentasPanel from "@/components/ventas_panel";
+import CrearTicket from "../components/crear_ticket";
+import VentasPanel from "../components/ventas_panel";
 
 export default function MainPanel() {
   return (

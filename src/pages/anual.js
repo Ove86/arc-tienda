@@ -1,10 +1,10 @@
-import Layout from "@/components/Layout";
+import Layout from "../components/Layout";
 import { useEffect, useState, useMemo } from "react";
-import { supabase } from "@/lib/supabaseClient";
-import PrintIcon from "@/icons/print";
-import PdfIcon from "@/icons/pdf";
-import GraficoVentasMensuales from "@/components/grafico_barras_mes";
-import GraficoGastosMensuales from "@/components/grafico_gastos_mes";
+import { supabase } from "../lib/supabaseClient";
+import PrintIcon from "../icons/print";
+import PdfIcon from "../icons/pdf";
+import GraficoVentasMensuales from "../components/grafico_barras_mes";
+import GraficoGastosMensuales from "../components/grafico_gastos_mes";
 
 function AnoActual(date = new Date()) {
   const ano = date.getFullYear();

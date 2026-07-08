@@ -80,7 +80,7 @@ export default function Header() {
         <div className="hidden w-full md:block md:w-auto" id="navbar-default">
           <ul className="font-medium flex flex-col p-4 md:p-0 mt-4 border border-gray-100 rounded-lg bg-gray-50 md:flex-row md:space-x-8 rtl:space-x-reverse md:mt-0 md:border-0 md:bg-white lg:items-center">
             <li>
-              <a href="/mainPanel" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0" aria-current="page">Crear Ticket</a>
+              <a href="/mainPanel" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0 font-semibold" aria-current="page">Crear Ticket</a>
             </li>
             <li>
               <a href="/ventas" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Ventas</a>
@@ -93,6 +93,9 @@ export default function Header() {
             </li>
             <li>
               <a href="/anual" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Resumen Anual</a>
+            </li>
+            <li>
+              <a href="/gestor" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Gestor</a>
             </li>
             {/* <li>
               <a href="/facturas" className="block py-2 px-3 text-gray-900 hover:text-red-500 rounded-sm hover:bg-gray-100 md:hover:bg-transparent md:border-0 md:p-0">Facturas</a>

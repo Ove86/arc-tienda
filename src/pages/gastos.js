@@ -1,5 +1,5 @@
-import CrearGasto from "@/components/Crear_gasto";
-import GastosPanel from "@/components/Gastos_panel";
+import CrearGasto from "../components/Crear_gasto";
+import GastosPanel from "../components/Gastos_panel";
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "../lib/supabaseClient";
 

@@ -1,10 +1,10 @@
-import { supabase } from "@/lib/supabaseClient";
+import { supabase } from "../lib/supabaseClient";
 import { useEffect, useState } from "react";
-import PrintIcon from "@/icons/print";
-import UpDownArrowIcon from "@/icons/flechas";
-import PapeleraIcon from "@/icons/papelera";
-import EditIcon from "@/icons/edit";
-import ImprimirVenta from "@/components/ImprimirVenta";
+import PrintIcon from "../icons/print";
+import UpDownArrowIcon from "../icons/flechas";
+import PapeleraIcon from "../icons/papelera";
+import EditIcon from "../icons/edit";
+import ImprimirVenta from "../components/ImprimirVenta";
 
 export default function Ventas() {
   const [ventas, setVentas] = useState([]);

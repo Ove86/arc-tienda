@@ -1,6 +1,6 @@
-import PdfIcon from "@/icons/pdf";
-import PrintIcon from "@/icons/print";
-import { supabase } from "@/lib/supabaseClient";
+import PdfIcon from "../icons/pdf";
+import PrintIcon from "../icons/print";
+import { supabase } from "../lib/supabaseClient";
 import { useEffect, useState, useMemo } from "react";
 
 function getYearRange(year = new Date().getFullYear()) {

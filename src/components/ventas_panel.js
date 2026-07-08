@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabaseClient";
-import PapeleraIcon from "@/icons/papelera";
-import PrintIcon from "@/icons/print";
-import EditIcon from "@/icons/edit";
+import PapeleraIcon from "../icons/papelera";
+import PrintIcon from "../icons/print";
+import EditIcon from "../icons/edit";
 import ImprimirVenta from "./ImprimirVenta";
 
 export default function VentasPanel() {
@@ -272,9 +272,9 @@ export default function VentasPanel() {
                           </span>
                           <span className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-full bg-gray-100 text-gray-700">
                             <span>
-                              {venta.forma_pago === "Efectivo" && "💵"}
-                              {venta.forma_pago === "Tarjeta" && "💳"}
-                              {venta.forma_pago === "Transferencia" && "🏦"}
+                              {venta.forma_pago === "Efectivo"}
+                              {venta.forma_pago === "Tarjeta"}
+                              {venta.forma_pago === "Transferencia"}
                             </span>
                             {venta.forma_pago}
                           </span>
