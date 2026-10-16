@@ -7,6 +7,7 @@ import ImprimirVenta from "./ImprimirVenta";
 
 export default function VentasPanel() {
   const [ventas, setVentas] = useState([]);
+  const [metodosPago, setMetodosPago] = useState([]);
   const [ventaImprimir, setVentaImprimir] = useState(null);
   const [editandoId, setEditandoId] = useState(null);
   const [mensaje, setMensaje] = useState(null);
@@ -22,7 +23,23 @@ export default function VentasPanel() {
   // Función para recuperar las ventas
   useEffect(() => {
     fetchVentas();
+    fetchMetodosPago();
   }, []);
+
+  const fetchMetodosPago = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("FORMAS_PAGO")
+        .select("tipo_pago")
+        .order("tipo_pago");
+
+      if (error) throw error;
+      setMetodosPago(data || []);
+    } catch (error) {
+      console.error("Error al obtener las formas de pago:", error);
+      mostrarMensaje("Error al cargar los métodos de pago", "error");
+    }
+  };
 
   const fetchVentas = async () => {
     try {
@@ -87,11 +104,11 @@ export default function VentasPanel() {
   const abrirEditor = (venta) => {
     setEditandoId(venta.id);
     setFormEdit({
-      nombre_producto: venta.nombre_producto,
-      cantidad: venta.cantidad,
-      forma_pago: venta.forma_pago,
-      importe: venta.importe,
-      fecha: venta.fecha.split('T')[0],
+      nombre_producto: venta.nombre_producto ?? "",
+      cantidad: venta.cantidad ?? "",
+      forma_pago: venta.forma_pago ?? "",
+      importe: venta.importe ?? "",
+      fecha: typeof venta.fecha === "string" ? venta.fecha.split("T")[0] : "",
     });
   };
 
@@ -107,32 +124,57 @@ export default function VentasPanel() {
   };
 
   const handleEditChange = (e) => {
-    setFormEdit({
-      ...formEdit,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    setFormEdit((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
   };
 
   const guardarEdicion = async (id) => {
+    const cantidad = Number(formEdit.cantidad);
+    const importe = Number(formEdit.importe);
+    const fecha = new Date(`${formEdit.fecha}T00:00:00`);
+
+    if (
+      !formEdit.nombre_producto.trim() ||
+      !formEdit.forma_pago ||
+      !String(formEdit.cantidad ?? "").trim() ||
+      !String(formEdit.importe ?? "").trim() ||
+      !formEdit.fecha ||
+      !Number.isInteger(cantidad) ||
+      !Number.isFinite(importe) ||
+      Number.isNaN(fecha.getTime())
+    ) {
+      mostrarMensaje("Comprueba que todos los campos tengan valores válidos", "error");
+      return;
+    }
+
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("VENTAS_REALIZADAS")
         .update({
-          nombre_producto: formEdit.nombre_producto,
-          cantidad: parseInt(formEdit.cantidad),
+          nombre_producto: formEdit.nombre_producto.trim(),
+          cantidad,
           forma_pago: formEdit.forma_pago,
-          importe: parseFloat(formEdit.importe),
-          fecha: formEdit.fecha,
+          importe,
+          fecha: fecha.toISOString(),
         })
-        .eq("id", id);
+        .eq("id", id)
+        .select("id")
+        .maybeSingle();
 
       if (error) throw error;
+      if (!data) {
+        mostrarMensaje("No se actualizó la venta: comprueba que exista y que tengas permisos para editarla", "error");
+        return;
+      }
 
       mostrarMensaje("Venta actualizada con éxito", "success");
       await fetchVentas(); // Recargar las ventas después de editar
       cerrarEditor();
     } catch (error) {
-      console.error("Error al actualizar la venta:", error.message);
+      console.error("Error al actualizar la venta:", error);
       mostrarMensaje("Error al actualizar la venta", "error");
     }
   };
@@ -195,9 +237,11 @@ export default function VentasPanel() {
                     className="w-full p-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none transition-all"
                   >
                     <option value="">Seleccionar método</option>
-                    <option value="Efectivo">💵 Efectivo</option>
-                    <option value="Tarjeta">💳 Tarjeta</option>
-                    <option value="Transferencia">🏦 Transferencia</option>
+                    {metodosPago.map((metodo) => (
+                      <option key={metodo.tipo_pago} value={metodo.tipo_pago}>
+                        {metodo.tipo_pago}
+                      </option>
+                    ))}
                   </select>
                   <input
                     type="number"
