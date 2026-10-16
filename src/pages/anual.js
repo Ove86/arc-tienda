@@ -10,8 +10,8 @@ function AnoActual(date = new Date()) {
   const ano = date.getFullYear();
   const start = new Date(ano, 0, 1); // 1 de enero del año actual
   const end = new Date(ano, 11, 31); // 31 de diciembre del año actual
-  return { 
-    start: start.toISOString(), 
+  return {
+    start: start.toISOString(),
     end: end.toISOString(),
     year: ano
   };
@@ -20,7 +20,7 @@ function AnoActual(date = new Date()) {
 // Función para agrupar y sumar ventas por producto
 function agruparVentas(ventas) {
   const ventasAgrupadas = {};
-  
+
   ventas.forEach(venta => {
     if (!ventasAgrupadas[venta.nombre_producto]) {
       ventasAgrupadas[venta.nombre_producto] = {
@@ -32,14 +32,14 @@ function agruparVentas(ventas) {
     ventasAgrupadas[venta.nombre_producto].cantidad += venta.cantidad || 0;
     ventasAgrupadas[venta.nombre_producto].total += venta.importe || 0;
   });
-  
+
   return Object.values(ventasAgrupadas);
 }
 
 // Función para agrupar y sumar gastos por concepto
 function agruparGastos(gastos) {
   const gastosAgrupados = {};
-  
+
   gastos.forEach(g => {
     if (!gastosAgrupados[g.nombre_gasto]) {
       gastosAgrupados[g.nombre_gasto] = {
@@ -49,7 +49,7 @@ function agruparGastos(gastos) {
     }
     gastosAgrupados[g.nombre_gasto].total += g.importe || 0;
   });
-  
+
   return Object.values(gastosAgrupados);
 }
 
@@ -114,6 +114,7 @@ export default function Anual() {
   const productosOptions = useMemo(() => ventasAgrupadas.map(v => v.producto), [ventasAgrupadas]);
   const ventasPorProducto = useMemo(() => selectedProducto ? ventas.filter(v => v.nombre_producto === selectedProducto) : [], [ventas, selectedProducto]);
   const totalPorProducto = useMemo(() => ventasPorProducto.reduce((s, v) => s + (Number(v.importe) || 0), 0), [ventasPorProducto]);
+  const cantidadPorProducto = useMemo(() => ventasPorProducto.reduce((s, v) => s + (Number(v.cantidad) || 0), 0), [ventasPorProducto]);
 
   const gastosOptions = useMemo(() => gastosAgrupados.map(g => g.gasto), [gastosAgrupados]);
   const gastosFiltrados = useMemo(() => selectedGastoName ? gastos.filter(g => g.nombre_gasto === selectedGastoName) : [], [gastos, selectedGastoName]);
@@ -121,7 +122,7 @@ export default function Anual() {
 
   // Obtener los últimos 5 años
   const currentYear = new Date().getFullYear();
-  const lastFiveYears = Array.from({length: 5}, (_, i) => currentYear - i);
+  const lastFiveYears = Array.from({ length: 5 }, (_, i) => currentYear - i);
 
   if (loading) return (
     <Layout title="Resumen Anual">
@@ -131,8 +132,8 @@ export default function Anual() {
 
   // Función para imprimir el año seleccionado
   const handlePrint = () => {
-  // Crear un contenido HTML con solo las tablas
-  const printContent = `
+    // Crear un contenido HTML con solo las tablas
+    const printContent = `
     <div style="padding: 20px; font-family: Arial, sans-serif;">
       <h2 style="color: #ef4444; text-align: center;">Resumen Anual ${selectedYear}</h2>
       
@@ -192,10 +193,10 @@ export default function Anual() {
     </div>
   `;
 
-  // Crear una ventana de impresión
-  const printWindow = window.open('', '_blank');
-  printWindow.document.open();
-  printWindow.document.write(`
+    // Crear una ventana de impresión
+    const printWindow = window.open('', '_blank');
+    printWindow.document.open();
+    printWindow.document.write(`
     <html>
       <head>
         <title>Resumen Anual ${selectedYear}</title>
@@ -219,7 +220,7 @@ export default function Anual() {
       </body>
     </html>
   `);
-  printWindow.document.close();
+    printWindow.document.close();
   };
 
   return (
@@ -252,7 +253,7 @@ export default function Anual() {
                 </thead>
                 <tbody>
                   {ventasAgrupadas.map((venta, index) => (
-                    <tr key={index} className="bg-white last:border-none border-b">                
+                    <tr key={index} className="bg-white last:border-none border-b">
                       <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm">{venta.producto}</td>
                       <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm text-center">{venta.cantidad}</td>
                       <td className="px-4 md:px-6 py-2 font-medium text-gray-900 text-sm text-right">{venta.total.toFixed(2)} €</td>
@@ -263,7 +264,7 @@ export default function Anual() {
             </div>
           </div>
         </div>
-        
+
         <div className="p-4 md:p-6 border border-gray-500 rounded-lg shadow-lg w-full md:w-[500px] max-h-64 md:max-h-[400px] overflow-y-auto">
           <h2 className="text-lg md:text-xl font-semibold mb-6 text-red-500">Gastos {selectedYear}</h2>
           <div className="flex flex-col">
@@ -277,27 +278,27 @@ export default function Anual() {
                 </thead>
                 <tbody>
                   {gastosAgrupados.map((gasto, index) => (
-                    <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700">                
+                    <tr key={index} className="bg-white last:border-none border-b dark:bg-gray-800 dark:border-gray-700">
                       <td className="px-4 md:px-6 py-2 font-medium text-gray-900 dark:text-white text-sm">{gasto.gasto}</td>
                       <td className="px-4 md:px-6 py-2 font-medium text-gray-900 dark:text-white text-sm text-right">{gasto.total.toFixed(2)} €</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
-            </div>              
+            </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row max-w-xl justify-between items-center mt-10 mx-auto gap-4 px-4"> 
+      <div className="flex flex-col md:flex-row max-w-xl justify-between items-center mt-10 mx-auto gap-4 px-4">
         <div className="mb-8 lg:0">
           <h2 className="max-md:text-center text-2xl font-bold text-red-500">Resumen Anual {selectedYear}</h2>
           <p className="max-md:text-center text-xs mb-6">
-            Desde {new Date(AnoActual(new Date(selectedYear, 0, 1)).start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })} <br/> hasta {new Date(AnoActual(new Date(selectedYear, 0, 1)).end).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
+            Desde {new Date(AnoActual(new Date(selectedYear, 0, 1)).start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })} <br /> hasta {new Date(AnoActual(new Date(selectedYear, 0, 1)).end).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}
           </p>
           <p className="max-md:text-center"><strong>Total Ventas: </strong> {totalVentas.toFixed(2)} €</p>
           <p className="max-md:text-center"><strong>Total Gastos:</strong> {totalGastos.toFixed(2)} €</p>
-          <p className="max-md:text-center font-semibold">Diferencia: 
+          <p className="max-md:text-center font-semibold">Diferencia:
             {totalVentas - totalGastos < 0 ? (
               <span className="text-red-500"> {(totalVentas - totalGastos).toFixed(2)} €</span>
             ) : (
@@ -306,10 +307,10 @@ export default function Anual() {
           </p>
         </div>
         <button className="bg-red-500 text-white p-3 md:p-4 rounded-full hover:bg-red-700 mb-6 md:mb-10 mt-4 transition-colors lg:ml-8" onClick={handlePrint}>
-          <PrintIcon className="size-10 fill-transparent stroke-2 stroke-white cursor-pointer"/>
+          <PrintIcon className="size-10 fill-transparent stroke-2 stroke-white cursor-pointer" />
         </button>
         <button className="bg-red-500 text-white p-3 md:p-4 rounded-full hover:bg-red-700 mb-6 md:mb-10 mt-4 transition-colors">
-          <PdfIcon className="size-10 fill-white cursor-pointer"/>
+          <PdfIcon className="size-10 fill-white cursor-pointer" />
         </button>
       </div>
       <div className="flex flex-col md:flex-row justify-around items-center max-w-screen-xl w-full mx-auto my-6 mb-8 px-4" id="grafico-por-mes">
@@ -350,7 +351,7 @@ export default function Anual() {
                     <tr className="font-semibold">
                       <td className="px-4 py-2">Total</td>
                       <td className="px-4 py-2 text-right">{currencyFormatter.format(totalPorProducto)}</td>
-                      <td className="px-4 py-2 text-center">-</td>
+                      <td className="px-4 py-2 text-center">{cantidadPorProducto}</td>
                     </tr>
                   </tbody>
                 </table>
@@ -404,7 +405,7 @@ export default function Anual() {
           )}
         </div>
       </div>
-  </>
+    </>
   );
 }
 Anual.requireAuth = true;
